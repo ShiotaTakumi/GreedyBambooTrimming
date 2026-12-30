@@ -60,6 +60,14 @@ of an AI assistant (Claude, Anthropic). The rates and the numbers of the mob sta
 counterexamples with 1077 and 3426 stalks were also chosen with its help. The authors checked all of
 them. Takumi Shiota takes full responsibility for the contents of this repository.
 
+## Citation, licence
+
+- To cite this repository: [CITATION.cff](CITATION.cff) (GitHub shows it under "Cite this
+  repository"). Archived at Zenodo: [![DOI](https://zenodo.org/badge/DOI/10.5281/zenodo.25780116.svg)](https://doi.org/10.5281/zenodo.25780116)
+  - All versions: <https://doi.org/10.5281/zenodo.25780116>
+  - Version 0.1.0 (2026-12-30): <https://doi.org/10.5281/zenodo.25780117>
+- Licence: MIT ([LICENSE](LICENSE)). It covers the program, the simulator, the figure, and the documents.
+
 ## References
 
 - [DDN19] M. D'Emidio, G. Di Stefano, and A. Navarra. Bamboo garden trimming problem: priority
