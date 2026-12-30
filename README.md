@@ -6,11 +6,11 @@
 In *Bamboo Garden Trimming* [GKL+17], every stalk of bamboo grows at its own constant rate, and we cut
 one stalk to the ground each day. The greedy strategy *Reduce-Max* [GKL+17] always cuts the tallest
 stalk. D'Emidio et al. [DDN19] conjectured that the tallest stalk then stays below twice the sum of the
-growth rates. This conjecture is already known to fail in general [JKL26, JK26, Jun26]. We give seven
-more counterexamples, with 12 to 1498748 stalks, in which the tallest stalk reaches from 2.026 to 2.199
-times the sum. A short Python program checks them exactly, in about a minute. The conjecture does hold for
-at most three stalks: we stated this in [KOS26a] and proved it in [KOS26b]. We will post a paper with the
-details on arXiv.
+growth rates. This conjecture is already known to fail in general [JKL26, JK26, Jun26]. We give nine
+more counterexamples, with 12 to 1498748 stalks, in which the tallest stalk reaches from 2.026 to 2.201
+times the sum. A short Python program checks them exactly, in about two minutes. The conjecture does hold
+for at most three stalks: we stated this in [KOS26a] and proved it in [KOS26b]. We will post a paper with
+the details on arXiv.
 
 ![Reduce-Max on the 12 stalks, day by day: the tallest stalk turns red and is cut, and on day 96 a stalk reaches height 2, above twice the sum of the rates](docs/img/reduce_max_12.svg)
 
@@ -25,6 +25,8 @@ Every day of the first three counterexamples can be played in the [simulator](ht
 | **150965** | 0.4, 0.088888893, 0.083950623, 0.064870936, 0.061922258, 0.05897358 | 150959 of rate 1/1000000 | day 1179481 | 200000000/90956529 = **2.198…** |
 | **149942** | 0.4, 0.1066666667, 0.0995561113, 0.0633538893, 0.0604743847, 0.0294996999 | 149936 of rate 1/1000000 | day 1180171 | 20000000000/9094867519 = **2.1990…** |
 | **1498748** | 0.4, 0.1066666667, 0.0995555556, 0.0633535355, 0.0604738451, 0.029499453 | 1498742 of rate 1/10000000 | day 11799998 | 20000000000/9094232559 = **2.1991…** |
+| **149339** | 0.4, 0.1066666668, 0.0711111113, 0.0677267145, 0.0645026251, 0.0490237144 | 149333 of rate 1/1000000 | day 1176676 | 20000000000/9083638321 = **2.2017…** |
+| **1492784** | 0.4, 0.1066666678, 0.0711114119, 0.0677252407, 0.0645002699, 0.0490213089 | 1492778 of rate 1/10000000 | day 11765221 | 1250000000/567689187 = **2.2019…** |
 
 *Mob stalks* are slow stalks that all have the same rate. All stalks start at height 0, and heights are
 measured just after the stalks grow. When several stalks are tallest, we cut the slowest of them. The
@@ -56,6 +58,8 @@ ratio.
 | 30 December 2026 | **here** | **150965** | **2.198…** |
 | 30 December 2026 | **here** | **149942** | **2.1990…** |
 | 30 December 2026 | **here** | **1498748** | **2.1991…** |
+| 30 December 2026 | **here** | **149339** | **2.2017…** |
+| 30 December 2026 | **here** | **1492784** | **2.2019…** |
 
 RoboterAtlas Research [Rob26] also gives a computer-assisted proof that the ratio is always below 2 for at
 most seven stalks, and that 1710/839 = 2.038… is the largest ratio for eight stalks.
@@ -64,7 +68,7 @@ most seven stalks, and that 1710/839 = 2.038… is the largest ratio for eight s
 
 The counterexample with 12 stalks was presented at the 209th meeting of the IPSJ Special Interest Group
 on Algorithms (3 September 2026) and at JCDCG³ 2026 (9 September 2026), together with a construction
-whose ratio approaches 263250/122893 = 2.142…. The other six counterexamples were found after
+whose ratio approaches 263250/122893 = 2.142…. The other eight counterexamples were found after
 the talks.
 
 ## Use of AI
