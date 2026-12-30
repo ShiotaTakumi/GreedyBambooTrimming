@@ -8,9 +8,10 @@ one stalk to the ground each day. The greedy strategy *Reduce-Max* [GKL+17] alwa
 stalk. D'Emidio et al. [DDN19] conjectured that the tallest stalk then stays below twice the sum of the
 growth rates. This conjecture is already known to fail in general [JKL26, JK26, Jun26]. We give nine
 more counterexamples, with 12 to 1498748 stalks, in which the tallest stalk reaches from 2.026 to 2.201
-times the sum. A short Python program checks them exactly, in about two minutes. The conjecture does hold
-for at most three stalks: we stated this in [KOS26a] and proved it in [KOS26b]. We will post a paper with
-the details on arXiv.
+times the sum. We also show that the approximation ratio of Reduce-Max is at least 2, improving the lower
+bound 40/21 of [KOS26a]. A short Python program checks all of them exactly, in about two minutes. The
+conjecture does hold for at most three stalks: we stated this in [KOS26a] and proved it in [KOS26b]. We
+will post a paper with the details on arXiv.
 
 ![Reduce-Max on the 12 stalks, day by day: the tallest stalk turns red and is cut, and on day 96 a stalk reaches height 2, above twice the sum of the rates](docs/img/reduce_max_12.svg)
 
@@ -32,6 +33,27 @@ Every day of the first three counterexamples can be played in the [simulator](ht
 measured just after the stalks grow. When several stalks are tallest, we cut the slowest of them. The
 counterexamples do not depend on this rule: if the rates are increased very slightly, stalks with
 different rates never tie before that day, and the ratio stays almost the same.
+
+## Approximation ratio
+
+The *approximation ratio* of Reduce-Max compares its largest height with that of the best schedule. It was
+known to be at least 12/7 = 1.714… [GJK+24], and then at least 40/21 = 1.904… [KOS26a]. The following 457
+stalks show that it is **at least 2**.
+
+| Fast stalks (one of each rate) | Mob stalks | Reduce-Max | Best schedule |
+|---|---|---|---|
+| 0.5, 0.075, 0.059375, 0.05690105, 0.04636382, 0.0448254 | 451 of rate 1/3000 | reaches height 2 on day 3456 | keeps every height at most 1 |
+
+The best schedule cuts the fastest stalk on odd days, and repeats the following 72 cuts on even days. A
+digit is a fast stalk, numbered from the fastest, and a dot is the mob stalk that has not been cut for the
+longest time.
+
+```
+4235...2463.52..4.326.5.423..6524.3..2654.32..65423...62453..2.64532...6
+```
+
+No schedule keeps every height below 1: the stalk of rate 1/2 would have to be cut every day, and then the
+others would grow forever.
 
 ## Counterexamples so far
 
@@ -75,7 +97,9 @@ the talks.
 
 The program, the simulator, the figure, and the documents of this repository were written with the help
 of an AI assistant (Claude, Anthropic). The rates and the numbers of the mob stalks in the
-counterexamples with 1077 or more stalks were also chosen with its help. The authors checked all of them. Takumi Shiota takes full responsibility for the contents of this repository.
+counterexamples with 1077 or more stalks, and the 457 stalks and their schedule for the approximation
+ratio, were also chosen with its help. The authors checked all of them. Takumi Shiota takes full
+responsibility for the contents of this repository.
 
 ## Citation, licence
 
@@ -99,6 +123,9 @@ counterexamples with 1077 or more stalks were also chosen with its help. The aut
   <https://github.com/the-omega-institute/trureturing-research/issues/292>
 - [DDN19] M. D'Emidio, G. Di Stefano, and A. Navarra. Bamboo garden trimming problem: priority
   schedulings. *Algorithms* 12(4):74, 2019. <https://doi.org/10.3390/a12040074>
+- [GJK+24] L. Gąsieniec, T. Jurdziński, R. Klasing, C. Levcopoulos, A. Lingas, J. Min, and T. Radzik.
+  Perpetual maintenance of machines with different urgency requirements. *Journal of Computer and System
+  Sciences* 139:103476, 2024. <https://doi.org/10.1016/j.jcss.2023.103476>
 - [GKL+17] L. Gąsieniec, R. Klasing, C. Levcopoulos, A. Lingas, J. Min, and T. Radzik. Bamboo garden
   trimming problem (perpetual maintenance of machines with different attendance urgency factors). In
   *SOFSEM 2017: Theory and Practice of Computer Science*, LNCS 10139, pages 229–240, 2017.
