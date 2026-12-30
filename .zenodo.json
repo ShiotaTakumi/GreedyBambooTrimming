@@ -1,0 +1,69 @@
+{
+  "title": "Greedy Bamboo Trimming: counterexamples to a conjecture on Bamboo Garden Trimming, with an exact checker",
+  "upload_type": "software",
+  "description": "<p>In Bamboo Garden Trimming, every stalk of bamboo grows at its own constant rate, and one stalk is cut to the ground each day. D'Emidio et al. conjectured that, under the greedy strategy Reduce-Max, which always cuts the tallest stalk, the tallest stalk stays below twice the sum of the growth rates. This conjecture is already known to fail in general (Jasińska, Kuszmaul, and Lee, arXiv:2602.18610v1).</p><p>We give three more counterexamples, with 12, 1077, and 3426 stalks, in which the tallest stalk reaches 2.026, 2.187, and 2.193 times the sum, respectively, and a program that checks them exactly with the Python standard library only. The counterexample with 12 stalks was presented at the 209th meeting of the IPSJ Special Interest Group on Algorithms (3 September 2026) and at JCDCG³ 2026 (9 September 2026). We will post a paper with the details on arXiv soon.</p><p>The program, the simulator, the figure, and the documents were written, and the rates and the numbers of the slow stalks in the counterexamples with 1077 and 3426 stalks were chosen, with the help of an AI assistant (Claude, Anthropic). The authors checked all of them. Takumi Shiota takes full responsibility for the contents of this repository.</p>",
+  "creators": [
+    {
+      "name": "Kawamura, Akitoshi",
+      "affiliation": "Kyoto University",
+      "orcid": "0009-0006-3706-7470"
+    },
+    {
+      "name": "Ono, Hirotaka",
+      "affiliation": "Nagoya University",
+      "orcid": "0000-0003-0845-3947"
+    },
+    {
+      "name": "Shiota, Takumi",
+      "affiliation": "University of Hyogo",
+      "orcid": "0009-0002-5181-324X"
+    }
+  ],
+  "license": "mit",
+  "keywords": [
+    "bamboo garden trimming",
+    "perpetual scheduling",
+    "pinwheel scheduling",
+    "greedy algorithm",
+    "Reduce-Max",
+    "counterexample"
+  ],
+  "related_identifiers": [
+    {
+      "relation": "references",
+      "identifier": "10.3390/a12040074",
+      "scheme": "doi",
+      "resource_type": "publication-article"
+    },
+    {
+      "relation": "references",
+      "identifier": "10.1007/978-3-319-51963-0_18",
+      "scheme": "doi",
+      "resource_type": "publication-conferencepaper"
+    },
+    {
+      "relation": "references",
+      "identifier": "arXiv:2602.18610",
+      "scheme": "arxiv",
+      "resource_type": "publication-preprint"
+    },
+    {
+      "relation": "references",
+      "identifier": "arXiv:2612.39661",
+      "scheme": "arxiv",
+      "resource_type": "publication-preprint"
+    },
+    {
+      "relation": "references",
+      "identifier": "10.5281/zenodo.25622564",
+      "scheme": "doi",
+      "resource_type": "publication-preprint"
+    },
+    {
+      "relation": "references",
+      "identifier": "10.5281/zenodo.25653865",
+      "scheme": "doi",
+      "resource_type": "publication-preprint"
+    }
+  ]
+}
