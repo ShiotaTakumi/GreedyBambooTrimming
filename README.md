@@ -8,8 +8,9 @@ one stalk to the ground each day. The greedy strategy *Reduce-Max* [GKL+17] alwa
 stalk. D'Emidio et al. [DDN19] conjectured that the tallest stalk then stays below twice the sum of the
 growth rates. This conjecture is already known to fail in general [JKL26, JK26, Jun26]. We give three
 more counterexamples, with 12, 1077, and 3426 stalks, in which the tallest stalk reaches 2.026, 2.187,
-and 2.193 times the sum, respectively. A short Python program checks them exactly. We will post a paper
-with the details on arXiv soon.
+and 2.193 times the sum, respectively. A short Python program checks them exactly. We will add a proof
+that the conjecture holds for at most four stalks to this repository soon, and then post a paper with the
+details on arXiv.
 
 ![Reduce-Max on the 12 stalks, day by day: the tallest stalk turns red and is cut, and on day 96 a stalk reaches height 2, above twice the sum of the rates](docs/img/reduce_max_12.svg)
 
@@ -49,7 +50,8 @@ ratio.
 
 The counterexample with 12 stalks was presented at the 209th meeting of the IPSJ Special Interest Group
 on Algorithms (3 September 2026) and at JCDCG³ 2026 (9 September 2026), together with a construction
-whose ratio approaches 263250/122893 = 2.142…. The counterexamples with 1077 and 3426 stalks are new.
+whose ratio approaches 263250/122893 = 2.142…. The counterexamples with 1077 and 3426 stalks were
+found after the talks.
 
 ## Use of AI
 
