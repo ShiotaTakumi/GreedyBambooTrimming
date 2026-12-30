@@ -15,19 +15,19 @@ will post a paper with the details on arXiv.
 
 ![Reduce-Max on the 12 stalks, day by day: the tallest stalk turns red and is cut, and on day 96 a stalk reaches height 2, above twice the sum of the rates](docs/img/reduce_max_12.svg)
 
-Every day of the first three counterexamples can be played in the [simulator](https://shiotatakumi.github.io/GreedyBambooTrimming/).
+All examples on this page that are ours can be played in the [simulator](https://shiotatakumi.github.io/GreedyBambooTrimming/), day by day.
 
 | Stalks | Fast stalks (one of each rate) | Mob stalks | A stalk reaches height 2 on | 2 / sum of the rates |
 |---:|---|---|---:|---:|
 | [**12**](https://shiotatakumi.github.io/GreedyBambooTrimming/?example=12) | 1/2, 3/20, 27/200, 1/9 | 8 of rate 1/88 | day 96 | 39600/19543 = **2.026…** |
 | [**1077**](https://shiotatakumi.github.io/GreedyBambooTrimming/?example=1077) | 2/5, 8/55, 16/231, 320/4851, 3200/53361 | 1072 of rate 1/6178 | day 7454 | 7849149/3587737 = **2.187…** |
 | [**3426**](https://shiotatakumi.github.io/GreedyBambooTrimming/?example=3426) | the same five rates as above | 3421 of rate 1/20007 | day 24047 | 33891858/15448645 = **2.193…** |
-| **170250** | the same five rates as above | 170245 of rate 1/1000000 | day 1200111 | 1016400000/462918509 = **2.195…** |
-| **150965** | 0.4, 0.088888893, 0.083950623, 0.064870936, 0.061922258, 0.05897358 | 150959 of rate 1/1000000 | day 1179481 | 200000000/90956529 = **2.198…** |
-| **149942** | 0.4, 0.1066666667, 0.0995561113, 0.0633538893, 0.0604743847, 0.0294996999 | 149936 of rate 1/1000000 | day 1180171 | 20000000000/9094867519 = **2.1990…** |
-| **1498748** | 0.4, 0.1066666667, 0.0995555556, 0.0633535355, 0.0604738451, 0.029499453 | 1498742 of rate 1/10000000 | day 11799998 | 20000000000/9094232559 = **2.1991…** |
-| **149339** | 0.4, 0.1066666668, 0.0711111113, 0.0677267145, 0.0645026251, 0.0490237144 | 149333 of rate 1/1000000 | day 1176676 | 20000000000/9083638321 = **2.2017…** |
-| **1492784** | 0.4, 0.1066666678, 0.0711114119, 0.0677252407, 0.0645002699, 0.0490213089 | 1492778 of rate 1/10000000 | day 11765221 | 1250000000/567689187 = **2.2019…** |
+| [**170250**](https://shiotatakumi.github.io/GreedyBambooTrimming/?example=170250) | the same five rates as above | 170245 of rate 1/1000000 | day 1200111 | 1016400000/462918509 = **2.195…** |
+| [**150965**](https://shiotatakumi.github.io/GreedyBambooTrimming/?example=150965) | 0.4, 0.088888893, 0.083950623, 0.064870936, 0.061922258, 0.05897358 | 150959 of rate 1/1000000 | day 1179481 | 200000000/90956529 = **2.198…** |
+| [**149942**](https://shiotatakumi.github.io/GreedyBambooTrimming/?example=149942) | 0.4, 0.1066666667, 0.0995561113, 0.0633538893, 0.0604743847, 0.0294996999 | 149936 of rate 1/1000000 | day 1180171 | 20000000000/9094867519 = **2.1990…** |
+| [**1498748**](https://shiotatakumi.github.io/GreedyBambooTrimming/?example=1498748) | 0.4, 0.1066666667, 0.0995555556, 0.0633535355, 0.0604738451, 0.029499453 | 1498742 of rate 1/10000000 | day 11799998 | 20000000000/9094232559 = **2.1991…** |
+| [**149339**](https://shiotatakumi.github.io/GreedyBambooTrimming/?example=149339) | 0.4, 0.1066666668, 0.0711111113, 0.0677267145, 0.0645026251, 0.0490237144 | 149333 of rate 1/1000000 | day 1176676 | 20000000000/9083638321 = **2.2017…** |
+| [**1492784**](https://shiotatakumi.github.io/GreedyBambooTrimming/?example=1492784) | 0.4, 0.1066666678, 0.0711114119, 0.0677252407, 0.0645002699, 0.0490213089 | 1492778 of rate 1/10000000 | day 11765221 | 1250000000/567689187 = **2.2019…** |
 
 *Mob stalks* are slow stalks that all have the same rate. All stalks start at height 0, and heights are
 measured just after the stalks grow. When several stalks are tallest, we cut the slowest of them. The
@@ -37,20 +37,19 @@ different rates never tie before that day, and the ratio stays almost the same.
 ## Approximation ratio
 
 The *approximation ratio* of Reduce-Max compares its largest height with that of the best schedule. It was
-known to be at least 12/7 = 1.714… [GJK+24], and then at least 40/21 = 1.904… [KOS26a]. The following 457
-stalks show that it is **at least 2**.
+known to be at least 12/7 = 1.714… [GJK+24], and then at least 40/21 = 1.904… [KOS26a] (the simulator shows
+this with [106 stalks](https://shiotatakumi.github.io/GreedyBambooTrimming/?example=106)). The following 457 stalks show that it is **at least 2**.
 
 | Fast stalks (one of each rate) | Mob stalks | Reduce-Max | Best schedule |
 |---|---|---|---|
 | 0.5, 0.075, 0.059375, 0.05690105, 0.04636382, 0.0448254 | 451 of rate 1/3000 | reaches height 2 on day 3456 | keeps every height at most 1 |
 
-The best schedule cuts the fastest stalk on odd days, and repeats the following 72 cuts on even days. A
-digit is a fast stalk, numbered from the fastest, and a dot is the mob stalk that has not been cut for the
-longest time.
-
-```
-4235...2463.52..4.326.5.423..6524.3..2654.32..65423...62453..2.64532...6
-```
+The best schedule cuts the fastest stalk on odd days. On days 2, 6, 10, …, it cuts the second fastest stalk,
+a mob stalk, and another mob stalk in turn, and on days 4, 8, 12, …, the third, fourth, fifth, and sixth
+fastest stalks in turn. The mob stalks are cut one after another. So the six fast stalks are cut every 2,
+12, 16, 16, 16, and 16 days, and every mob stalk at least once in 2708 days, which keeps every height at
+most 1. The [simulator](https://shiotatakumi.github.io/GreedyBambooTrimming/?example=457) plays both side
+by side.
 
 No schedule keeps every height below 1: the stalk of rate 1/2 would have to be cut every day, and then the
 others would grow forever.
@@ -66,7 +65,7 @@ ratio.
 |---|---|---:|---:|
 | 20 February 2026 | Jasińska, Kuszmaul, and Lee [JKL26]; see also [JK26] | 2702 | 2.076 |
 | 18 August 2026 | Kawamura, Ono, and Shiota [KOS26a] | more and more | approaches 2.142… |
-| 3 September 2026 | Kawamura, Ono, and Shiota [KOS26b] | 15 | 2.0006… |
+| 27 August 2026 | Kawamura, Ono, and Shiota [KOS26b] | [15](https://shiotatakumi.github.io/GreedyBambooTrimming/?example=15) | 2.0006… |
 | 3 September 2026 | Kawamura, Ono, and Shiota [KOS26a, KOS26b], in the talks | 12 | 2.026… |
 | 24 December 2026 | AlyciaBHZ [Aly26a] (a claim that we have not checked) | more and more | approaches 2.083… |
 | 24 December 2026 | AlyciaBHZ [Aly26b] | 32 | 2.001… |
@@ -144,7 +143,7 @@ responsibility for the contents of this repository.
   [Slides](https://shiotatakumi.github.io/MyPage/download/260909-JCDCGGG-2026-Slide.pdf) (posted on 28
   December 2026).
 - [KOS26b] A. Kawamura, H. Ono, and T. Shiota. 竹叢伐採における貪欲戦略の残叢上界 (in Japanese). IPSJ SIG
-  Technical Report, 2026-AL-209(9):1–8, September 2026. <https://ipsj.ixsq.nii.ac.jp/records/2011278>.
+  Technical Report, 2026-AL-209(9):1–8, posted on 27 August 2026. <https://ipsj.ixsq.nii.ac.jp/records/2011278>.
   The counterexample with 12 stalks is in the
   [slides](https://shiotatakumi.github.io/MyPage/download/260903-AL-209-Slide.pdf) (posted on 28 December
   2026).
