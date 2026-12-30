@@ -6,11 +6,11 @@
 In *Bamboo Garden Trimming* [GKL+17], every stalk of bamboo grows at its own constant rate, and we cut
 one stalk to the ground each day. The greedy strategy *Reduce-Max* [GKL+17] always cuts the tallest
 stalk. D'Emidio et al. [DDN19] conjectured that the tallest stalk then stays below twice the sum of the
-growth rates. This conjecture is already known to fail in general [JKL26, JK26, Jun26]. We give four
-more counterexamples, with 12, 1077, 3426, and 170250 stalks, in which the tallest stalk reaches 2.026,
-2.187, 2.193, and 2.195 times the sum, respectively. A short Python program checks them exactly. We will
-add a proof that the conjecture holds for at most four stalks to this repository soon, and then post a
-paper with the details on arXiv.
+growth rates. This conjecture is already known to fail in general [JKL26, JK26, Jun26]. We give five
+more counterexamples, with 12, 1077, 3426, 170250, and 150965 stalks, in which the tallest stalk reaches
+2.026, 2.187, 2.193, 2.195, and 2.198 times the sum, respectively. A short Python program checks them
+exactly. We will add a proof that the conjecture holds for at most four stalks to this repository soon,
+and then post a paper with the details on arXiv.
 
 ![Reduce-Max on the 12 stalks, day by day: the tallest stalk turns red and is cut, and on day 96 a stalk reaches height 2, above twice the sum of the rates](docs/img/reduce_max_12.svg)
 
@@ -22,6 +22,7 @@ Every day of the first three counterexamples can be played in the [simulator](ht
 | [**1077**](https://shiotatakumi.github.io/GreedyBambooTrimming/?example=1077) | 2/5, 8/55, 16/231, 320/4851, 3200/53361 | 1072 of rate 1/6178 | day 7454 | 7849149/3587737 = **2.187…** |
 | [**3426**](https://shiotatakumi.github.io/GreedyBambooTrimming/?example=3426) | the same five rates as above | 3421 of rate 1/20007 | day 24047 | 33891858/15448645 = **2.193…** |
 | **170250** | the same five rates as above | 170245 of rate 1/1000000 | day 1200111 | 1016400000/462918509 = **2.195…** |
+| **150965** | 0.4, 0.088888893, 0.083950623, 0.064870936, 0.061922258, 0.05897358 | 150959 of rate 1/1000000 | day 1179481 | 200000000/90956529 = **2.198…** |
 
 *Mob stalks* are slow stalks that all have the same rate. All stalks start at height 0, and heights are
 measured just after the stalks grow. When several stalks are tallest, we cut the slowest of them. The
@@ -46,23 +47,28 @@ ratio.
 | 25 December 2026 | Jung [Jun26] | 10 | 2.021…, later 2.028… |
 | 25 December 2026 | Jung [Jun26] | 5903 | 2.180… |
 | 26 December 2026 | Wang and Boundless Research Team [WB26] | 33 | 2.015… |
-| December 2026 | **here** | **1077** | **2.187…** |
-| December 2026 | **here** | **3426** | **2.193…** |
-| December 2026 | **here** | **170250** | **2.195…** |
+| 30 December 2026 | **here** | **1077** | **2.187…** |
+| 30 December 2026 | **here** | **3426** | **2.193…** |
+| 30 December 2026 | RoboterAtlas Research [Rob26] | 8 | 2.038… |
+| 30 December 2026 | **here** | **170250** | **2.195…** |
+| 30 December 2026 | **here** | **150965** | **2.198…** |
+
+RoboterAtlas Research [Rob26] also gives a computer-assisted proof that the ratio is always below 2 for at
+most seven stalks, and that 1710/839 = 2.038… is the largest ratio for eight stalks.
 
 ## Talks
 
 The counterexample with 12 stalks was presented at the 209th meeting of the IPSJ Special Interest Group
 on Algorithms (3 September 2026) and at JCDCG³ 2026 (9 September 2026), together with a construction
-whose ratio approaches 263250/122893 = 2.142…. The other three counterexamples were found after
+whose ratio approaches 263250/122893 = 2.142…. The other four counterexamples were found after
 the talks.
 
 ## Use of AI
 
 The program, the simulator, the figure, and the documents of this repository were written with the help
 of an AI assistant (Claude, Anthropic). The rates and the numbers of the mob stalks in the
-counterexamples with 1077, 3426, and 170250 stalks were also chosen with its help. The authors checked
-all of them. Takumi Shiota takes full responsibility for the contents of this repository.
+counterexamples with 1077, 3426, 170250, and 150965 stalks were also chosen with its help. The authors
+checked all of them. Takumi Shiota takes full responsibility for the contents of this repository.
 
 ## Citation, licence
 
@@ -104,6 +110,9 @@ all of them. Takumi Shiota takes full responsibility for the contents of this re
   The counterexample with 12 stalks is in the
   [slides](https://shiotatakumi.github.io/MyPage/download/260903-AL-209-Slide.pdf) (posted on 28 December
   2026).
+- [Rob26] RoboterAtlas Research. Recurring peaks and sharp small-garden bounds for greedy bamboo trimming.
+  Preprint, GitHub, 30 December 2026.
+  <https://github.com/roboteratlas-research/greedy-bamboo-trimming>
 - [WB26] S. Wang and Boundless Research Team. A thirty-three-bamboo counterexample refuting backlog two
   for the Reduce-Max trimming algorithm. Preprint, Zenodo, December 2026.
   <https://doi.org/10.5281/zenodo.25653865>
