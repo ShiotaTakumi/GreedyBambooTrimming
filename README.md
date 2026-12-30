@@ -6,11 +6,11 @@
 In *Bamboo Garden Trimming* [GKL+17], every stalk of bamboo grows at its own constant rate, and we cut
 one stalk to the ground each day. The greedy strategy *Reduce-Max* [GKL+17] always cuts the tallest
 stalk. D'Emidio et al. [DDN19] conjectured that the tallest stalk then stays below twice the sum of the
-growth rates. This conjecture is already known to fail in general [JKL26, JK26, Jun26]. We give five
-more counterexamples, with 12, 1077, 3426, 170250, and 150965 stalks, in which the tallest stalk reaches
-2.026, 2.187, 2.193, 2.195, and 2.198 times the sum, respectively. A short Python program checks them
-exactly. We will add a proof that the conjecture holds for at most four stalks to this repository soon,
-and then post a paper with the details on arXiv.
+growth rates. This conjecture is already known to fail in general [JKL26, JK26, Jun26]. We give seven
+more counterexamples, with 12 to 1498748 stalks, in which the tallest stalk reaches from 2.026 to 2.199
+times the sum. A short Python program checks them exactly, in about a minute. The conjecture does hold for
+at most three stalks: we stated this in [KOS26a] and proved it in [KOS26b]. We will post a paper with the
+details on arXiv.
 
 ![Reduce-Max on the 12 stalks, day by day: the tallest stalk turns red and is cut, and on day 96 a stalk reaches height 2, above twice the sum of the rates](docs/img/reduce_max_12.svg)
 
@@ -23,6 +23,8 @@ Every day of the first three counterexamples can be played in the [simulator](ht
 | [**3426**](https://shiotatakumi.github.io/GreedyBambooTrimming/?example=3426) | the same five rates as above | 3421 of rate 1/20007 | day 24047 | 33891858/15448645 = **2.193…** |
 | **170250** | the same five rates as above | 170245 of rate 1/1000000 | day 1200111 | 1016400000/462918509 = **2.195…** |
 | **150965** | 0.4, 0.088888893, 0.083950623, 0.064870936, 0.061922258, 0.05897358 | 150959 of rate 1/1000000 | day 1179481 | 200000000/90956529 = **2.198…** |
+| **149942** | 0.4, 0.1066666667, 0.0995561113, 0.0633538893, 0.0604743847, 0.0294996999 | 149936 of rate 1/1000000 | day 1180171 | 20000000000/9094867519 = **2.1990…** |
+| **1498748** | 0.4, 0.1066666667, 0.0995555556, 0.0633535355, 0.0604738451, 0.029499453 | 1498742 of rate 1/10000000 | day 11799998 | 20000000000/9094232559 = **2.1991…** |
 
 *Mob stalks* are slow stalks that all have the same rate. All stalks start at height 0, and heights are
 measured just after the stalks grow. When several stalks are tallest, we cut the slowest of them. The
@@ -52,6 +54,8 @@ ratio.
 | 30 December 2026 | RoboterAtlas Research [Rob26] | 8 | 2.038… |
 | 30 December 2026 | **here** | **170250** | **2.195…** |
 | 30 December 2026 | **here** | **150965** | **2.198…** |
+| 30 December 2026 | **here** | **149942** | **2.1990…** |
+| 30 December 2026 | **here** | **1498748** | **2.1991…** |
 
 RoboterAtlas Research [Rob26] also gives a computer-assisted proof that the ratio is always below 2 for at
 most seven stalks, and that 1710/839 = 2.038… is the largest ratio for eight stalks.
@@ -60,15 +64,14 @@ most seven stalks, and that 1710/839 = 2.038… is the largest ratio for eight s
 
 The counterexample with 12 stalks was presented at the 209th meeting of the IPSJ Special Interest Group
 on Algorithms (3 September 2026) and at JCDCG³ 2026 (9 September 2026), together with a construction
-whose ratio approaches 263250/122893 = 2.142…. The other four counterexamples were found after
+whose ratio approaches 263250/122893 = 2.142…. The other six counterexamples were found after
 the talks.
 
 ## Use of AI
 
 The program, the simulator, the figure, and the documents of this repository were written with the help
 of an AI assistant (Claude, Anthropic). The rates and the numbers of the mob stalks in the
-counterexamples with 1077, 3426, 170250, and 150965 stalks were also chosen with its help. The authors
-checked all of them. Takumi Shiota takes full responsibility for the contents of this repository.
+counterexamples with 1077 or more stalks were also chosen with its help. The authors checked all of them. Takumi Shiota takes full responsibility for the contents of this repository.
 
 ## Citation, licence
 
