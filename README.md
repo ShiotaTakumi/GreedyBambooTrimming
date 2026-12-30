@@ -10,8 +10,11 @@ growth rates. This conjecture is already known to fail in general [JKL26, JK26, 
 more counterexamples, with 12 to 1498748 stalks, in which the tallest stalk reaches from 2.026 to 2.201
 times the sum. We also show that the approximation ratio of Reduce-Max is at least 2, improving the lower
 bound 40/21 of [KOS26a]. A short Python program checks all of them exactly, in about two minutes. The
-conjecture does hold for at most three stalks: we stated this in [KOS26a] and proved it in [KOS26b]. We
-will post a paper with the details on arXiv.
+conjecture does hold for at most three stalks: we stated this in [KOS26a] and proved it in [KOS26b]. The
+details are in our [paper](#paper), which we will also post on arXiv.
+
+**The paper: [paper/Backlog_of_Greedy_Bamboo_Garden_Trimming.pdf](paper/Backlog_of_Greedy_Bamboo_Garden_Trimming.pdf)**
+(preprint, in English, 18 pages).
 
 ![Reduce-Max on the 12 stalks, day by day: the tallest stalk turns red and is cut, and on day 96 a stalk reaches height 2, above twice the sum of the rates](docs/img/reduce_max_12.svg)
 
@@ -85,6 +88,17 @@ ratio.
 RoboterAtlas Research [Rob26] also gives a computer-assisted proof that the ratio is always below 2 for at
 most seven stalks, and that 1710/839 = 2.038… is the largest ratio for eight stalks.
 
+## Paper
+
+A. Kawamura, H. Ono, and T. Shiota. On the Backlog of the Greedy Strategy for Bamboo Garden Trimming.
+Preprint, 31 December 2026: [PDF](paper/Backlog_of_Greedy_Bamboo_Garden_Trimming.pdf) (18 pages). It will also be
+posted on arXiv.
+
+The paper shows that the approximation ratio of Reduce-Max is at least 2 (its Theorem 2, with the 457
+stalks above) and that the ratio can exceed 2.2019 (its Theorem 3, with the 1492784 stalks above). It also
+contains the proof of [KOS26b] that the conjecture holds for at most three stalks. Its Table 8 lists the
+counterexamples with 12, 1077, 149339, and 1492784 stalks.
+
 ## Talks
 
 The counterexample with 12 stalks was presented at the 209th meeting of the IPSJ Special Interest Group
@@ -98,7 +112,7 @@ The program, the simulator, the figure, and the documents of this repository wer
 of an AI assistant (Claude, Anthropic). The rates and the numbers of the mob stalks in the
 counterexamples with 1077 or more stalks, and the 457 stalks and their schedule for the approximation
 ratio, were also chosen with its help. The authors checked all of them. Takumi Shiota takes full
-responsibility for the contents of this repository.
+responsibility for the contents of this repository. For the paper, see its acknowledgements.
 
 ## Citation, licence
 
@@ -111,7 +125,8 @@ responsibility for the contents of this repository.
   - Version 0.1.2 (2026-12-30): <https://doi.org/10.5281/zenodo.25790887>
   - Version 0.1.1 (2026-12-30): <https://doi.org/10.5281/zenodo.25781879>
   - Version 0.1.0 (2026-12-30): <https://doi.org/10.5281/zenodo.25780117>
-- Licence: MIT ([LICENSE](LICENSE)). It covers the program, the simulator, the figure, and the documents.
+- Licence: MIT ([LICENSE](LICENSE)). It covers the program, the simulator, the figure, and the documents,
+  but not the paper in [`paper/`](paper), for which no licence is granted.
 
 ## References
 
