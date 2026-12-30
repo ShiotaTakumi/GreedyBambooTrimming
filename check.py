@@ -22,6 +22,7 @@ from fractions import Fraction as F
 from math import gcd
 
 FIVE = [F(2, 5), F(8, 55), F(16, 231), F(320, 4851), F(3200, 53361)]
+SIX = [F(n, 10**9) for n in (400000000, 88888893, 83950623, 64870936, 61922258, 58973580)]
 
 # Fast stalks, rate and number of the mob stalks, day on which height 2 is reached,
 # 2 / (sum of the rates), and a lower bound on this ratio.
@@ -30,6 +31,7 @@ COUNTEREXAMPLES = [
     (FIVE, F(1, 6178), 1072, 7454, F(7849149, 3587737), F(2187, 1000)),
     (FIVE, F(1, 20007), 3421, 24047, F(33891858, 15448645), F(2193, 1000)),
     (FIVE, F(1, 1000000), 170245, 1200111, F(1016400000, 462918509), F(2195, 1000)),
+    (SIX, F(1, 1000000), 150959, 1179481, F(200000000, 90956529), F(2198, 1000)),
 ]
 
 SHIFT = F(1, 10**14)
