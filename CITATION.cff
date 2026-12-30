@@ -27,7 +27,7 @@ authors:
     orcid: "https://orcid.org/0009-0002-5181-324X"
 repository-code: "https://github.com/ShiotaTakumi/GreedyBambooTrimming"
 license: MIT
-version: "0.1.1"
+version: "0.1.2"
 date-released: "2026-12-30"
 doi: 10.5281/zenodo.25780116
 identifiers:
