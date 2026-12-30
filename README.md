@@ -75,6 +75,7 @@ checked all of them. Takumi Shiota takes full responsibility for the contents of
 - To cite this repository: [CITATION.cff](CITATION.cff) (GitHub shows it under "Cite this
   repository"). Archived at Zenodo: [![DOI](https://zenodo.org/badge/DOI/10.5281/zenodo.25780116.svg)](https://doi.org/10.5281/zenodo.25780116)
   - All versions: <https://doi.org/10.5281/zenodo.25780116>
+  - Version 0.1.2 (2026-12-30): <https://doi.org/10.5281/zenodo.25790887>
   - Version 0.1.1 (2026-12-30): <https://doi.org/10.5281/zenodo.25781879>
   - Version 0.1.0 (2026-12-30): <https://doi.org/10.5281/zenodo.25780117>
 - Licence: MIT ([LICENSE](LICENSE)). It covers the program, the simulator, the figure, and the documents.
