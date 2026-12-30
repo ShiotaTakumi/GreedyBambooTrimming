@@ -12,6 +12,9 @@ For each counterexample the program checks that
      tallest before that day, and the ratio is still above the value given in README.md, whether the
      slowest or the fastest of the tallest stalks is cut.
 
+For the 457 stalks that bound the approximation ratio, it checks that Reduce-Max reaches height 2, in the
+same way, and that the schedule given in README.md never lets a stalk grow above height 1.
+
 Usage: python3 check.py
 The exit status is 0 when every check passes.
 """
@@ -43,6 +46,13 @@ COUNTEREXAMPLES = [
 ]
 
 SHIFT = F(1, 10**14)
+
+# The 457 stalks for the approximation ratio: fast stalks, rate and number of the mob stalks, and day on
+# which height 2 is reached. In the schedule, stalk 1 is cut on odd days, and EVEN_DAYS is repeated on even
+# days: a digit is a fast stalk, and a dot is the mob stalk that has not been cut for the longest time.
+SIX_F = [F(n, 10**8) for n in (50000000, 7500000, 5937500, 5690105, 4636382, 4482540)]
+APPROXIMATION = (SIX_F, F(1, 3000), 451, 3456)
+EVEN_DAYS = "4235...2463.52..4.326.5.423..6524.3..2654.32..65423...62453..2.64532...6"
 
 
 def reduce_max(groups, days, cut_slowest):
@@ -77,6 +87,27 @@ def reduce_max(groups, days, cut_slowest):
     return F(largest, scale), largest_day, tied_before
 
 
+def schedule_height(fast, mob_rate, mobs):
+    """Return the largest height under the schedule, and whether the schedule repeats itself exactly."""
+    rates = fast + [mob_rate] * mobs
+    period = 2 * len(EVEN_DAYS) * mobs  # a multiple of the period of the schedule
+    last_cut = [0] * len(rates)
+    gaps = [0] * len(rates)
+    next_mob, ages = 0, []
+    for day in range(1, 2 * period + 1):
+        symbol = "1" if day % 2 else EVEN_DAYS[(day // 2 - 1) % len(EVEN_DAYS)]
+        if symbol == ".":
+            stalk = len(fast) + next_mob
+            next_mob = (next_mob + 1) % mobs
+        else:
+            stalk = int(symbol) - 1
+        gaps[stalk] = max(gaps[stalk], day - last_cut[stalk])
+        last_cut[stalk] = day
+        if day % period == 0:
+            ages.append((next_mob, [day - last for last in last_cut]))
+    return max(gap * rate for gap, rate in zip(gaps, rates)), ages[0] == ages[1]
+
+
 def main():
     ok = True
     for fast, mob_rate, mobs, day, ratio, bound in COUNTEREXAMPLES:
@@ -100,6 +131,24 @@ def main():
             print(f"  {'PASS' if passed else 'FAIL'}  rates increased slightly, "
                   f"{'slowest' if cut_slowest else 'fastest'} first: no ties before day {height_day}, "
                   f"ratio {float(height / total):.6f}")
+    fast, mob_rate, mobs, day = APPROXIMATION
+    print(f"{len(fast) + mobs} stalks (approximation ratio)")
+    height, height_day, _ = reduce_max([(rate, 1) for rate in fast] + [(mob_rate, mobs)], day, True)
+    passed = height == 2 and height_day == day
+    ok = ok and passed
+    print(f"  {'PASS' if passed else 'FAIL'}  Reduce-Max: height {height} on day {height_day}")
+    shifted = [(rate + (SHIFT if i else 0), 1) for i, rate in enumerate(fast)]
+    shifted.append((mob_rate + SHIFT / 10, mobs))
+    for cut_slowest in (True, False):
+        height, height_day, tied = reduce_max(shifted, day, cut_slowest)
+        passed = height == 2 and height_day == day and not tied
+        ok = ok and passed
+        print(f"  {'PASS' if passed else 'FAIL'}  rates increased slightly, "
+              f"{'slowest' if cut_slowest else 'fastest'} first: no ties before day {height_day}, height {height}")
+    height, repeats = schedule_height(fast, mob_rate, mobs)
+    passed = height == 1 and repeats
+    ok = ok and passed
+    print(f"  {'PASS' if passed else 'FAIL'}  the schedule in README.md: height {height}")
     print("RESULT  " + ("every check passed" if ok else "some check failed"))
     return 0 if ok else 1
 
