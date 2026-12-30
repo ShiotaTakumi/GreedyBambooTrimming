@@ -1,0 +1,960 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Bamboo Garden Trimming Simulator — Reduce-Max (exact arithmetic)</title>
+<style>
+  /* ===== Washi-inspired calm palette ===== */
+  :root{
+    --paper:    #f3eee1;   /* washi background */
+    --paper-2:  #ebe3cf;
+    --card:     #faf7ee;
+    --card-bd:  #e0d7c2;
+    --ink:      #2b2a24;   /* sumi ink text */
+    --muted:    #77705e;
+    --line:     #d8cfb8;
+    --green:    #3c7a49;   /* bamboo green (primary) */
+    --green-dk: #2c5c38;
+    --green-bg: #e4eede;
+    --shu:      #c0392f;   /* vermilion accent: cut / backlog */
+    --shu-bg:   #f7e4e0;
+    --mono: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+    --sans: "Hiragino Sans", "Yu Gothic UI", "Yu Gothic", "Noto Sans JP", system-ui, sans-serif;
+    --serif: "Hiragino Mincho ProN", "Yu Mincho", "Noto Serif JP", serif;
+    --radius: 14px;
+    --ground-h: 46px;
+  }
+  *{ box-sizing: border-box; }
+  html,body{ margin:0; }
+  body{
+    font-family: var(--sans);
+    color: var(--ink);
+    background:
+      radial-gradient(1100px 500px at 85% -8%, rgba(122,150,96,.12), transparent 60%),
+      radial-gradient(900px 480px at -10% 8%, rgba(176,148,96,.10), transparent 55%),
+      linear-gradient(180deg, var(--paper) 0%, var(--paper-2) 100%);
+    min-height: 100vh;
+  }
+
+  .page{ max-width: 1280px; margin: 0 auto; padding: 20px 20px 40px; }
+
+  header{ margin-bottom: 14px; }
+  header h1{
+    font-family: var(--serif);
+    font-size: 24px; font-weight: 700; letter-spacing: .06em;
+    margin: 0 0 6px;
+  }
+  header h1 .sub{ font-size: 14px; color: var(--muted); font-family: var(--sans); font-weight: 500; margin-left: 10px; letter-spacing: .02em; }
+  header p{ margin: 0; font-size: 13px; color: var(--muted); line-height: 1.7; }
+
+  .card{
+    background: var(--card);
+    border: 1px solid var(--card-bd);
+    border-radius: var(--radius);
+    box-shadow: 0 2px 10px rgba(80,70,45,.08);
+    padding: 14px 16px;
+    margin-bottom: 14px;
+  }
+  .card h2{
+    font-size: 13px; font-weight: 700; letter-spacing: .08em;
+    color: var(--green-dk); margin: 0 0 10px;
+  }
+
+  /* ===== Inputs ===== */
+  .rates-row{ display: flex; gap: 10px; flex-wrap: wrap; align-items: stretch; }
+  #ratesInput{
+    flex: 1 1 380px;
+    font-family: var(--mono); font-size: 15px;
+    padding: 12px 14px;
+    border: 1.5px solid var(--card-bd); border-radius: 12px;
+    background: #fffdf6; color: var(--ink);
+    outline: none;
+  }
+  #ratesInput:focus{ border-color: var(--green); box-shadow: 0 0 0 3px rgba(60,122,73,.18); }
+
+  .btn{
+    font-family: var(--sans); font-size: 14px; font-weight: 600;
+    padding: 11px 18px;
+    border-radius: 12px;
+    border: 1.5px solid var(--card-bd);
+    background: #fffdf6; color: var(--ink);
+    cursor: pointer; user-select: none;
+    transition: transform .06s, background .15s, border-color .15s;
+    white-space: nowrap;
+  }
+  .btn:hover{ background: #f3efe2; }
+  .btn:active{ transform: translateY(1px); }
+  .btn:focus-visible{ outline: 3px solid rgba(60,122,73,.35); outline-offset: 2px; }
+  .btn:disabled{ opacity: .45; cursor: default; }
+  .btn.primary{ background: var(--green); border-color: var(--green-dk); color: #fff; }
+  .btn.primary:hover{ background: var(--green-dk); }
+  .btn.danger{ background: #fffdf6; border-color: #d9b5ae; color: var(--shu); }
+  .btn.danger:hover{ background: var(--shu-bg); }
+  .btn.big{ font-size: 15px; padding: 12px 22px; }
+
+  .presets{ display: flex; gap: 8px; flex-wrap: wrap; margin-top: 10px; align-items: center; }
+  .presets .lbl{ font-size: 12px; color: var(--muted); margin-right: 2px; }
+  .btn.preset{ font-size: 12.5px; padding: 8px 12px; font-weight: 500; font-family: var(--mono); }
+
+  #msg{ margin-top: 10px; font-size: 12.5px; color: var(--muted); min-height: 1.2em; line-height: 1.5; }
+  #msg.ok{ color: var(--green-dk); }
+  #msg.warn{ color: var(--shu); }
+
+  /* ===== Controls ===== */
+  .controls{ display: flex; gap: 10px; flex-wrap: wrap; align-items: center; }
+  .controls .sep{ width: 1px; align-self: stretch; background: var(--line); margin: 0 4px; }
+  .speed-wrap{ display: flex; align-items: center; gap: 8px; }
+  .speed-wrap label{ font-size: 12.5px; color: var(--muted); }
+  input[type="range"]{ accent-color: var(--green); width: 150px; }
+  .speed-wrap .val{ font-family: var(--mono); font-size: 12.5px; color: var(--ink); min-width: 70px; }
+  .jump-wrap{ display: flex; align-items: center; gap: 6px; }
+  .jump-wrap label{ font-size: 12.5px; color: var(--muted); }
+  #jumpInput{
+    width: 90px; font-family: var(--mono); font-size: 14px;
+    padding: 10px 10px; border: 1.5px solid var(--card-bd); border-radius: 10px;
+    background: #fffdf6; color: var(--ink); outline: none;
+  }
+  #jumpInput:focus{ border-color: var(--green); box-shadow: 0 0 0 3px rgba(60,122,73,.18); }
+
+  /* ===== Stats pills ===== */
+  .stats{ display: flex; gap: 8px; flex-wrap: wrap; margin-top: 12px; }
+  .pill{
+    background: var(--green-bg);
+    border: 1px solid #cfdcc4;
+    border-radius: 999px;
+    padding: 7px 14px;
+    font-size: 13px;
+    display: inline-flex; align-items: baseline; gap: 6px;
+  }
+  .pill .k{ color: var(--green-dk); font-weight: 700; font-size: 12px; letter-spacing: .04em; }
+  .pill .v{ font-family: var(--mono); color: var(--ink); }
+  .pill.shu{ background: var(--shu-bg); border-color: #e4c3bd; }
+  .pill.shu .k{ color: var(--shu); }
+  .pill.plain{ background: #f1ecdd; border-color: var(--line); }
+
+  /* ===== Stage ===== */
+  .stage-card{ padding: 12px; }
+  .stage{
+    position: relative;
+    height: 500px;
+    border-radius: 12px;
+    overflow: hidden;
+    background:
+      radial-gradient(900px 300px at 50% -60px, rgba(255,255,255,.55), transparent 70%),
+      linear-gradient(180deg, #eef0e2 0%, #e7ecd9 58%, #dfe6d0 100%);
+    border: 1px solid var(--card-bd);
+  }
+  .scroller{
+    position: absolute; inset: 0;
+    overflow-x: auto; overflow-y: hidden;
+    scrollbar-width: thin;
+  }
+  .row{
+    position: relative;
+    height: 100%;
+    display: flex;
+    align-items: stretch;
+    min-width: 100%;
+  }
+  .ground{
+    position: absolute; left: 0; right: 0; bottom: 0;
+    height: var(--ground-h);
+    background:
+      linear-gradient(180deg, #97a874 0%, #8b9a6a 26%, #6d5f49 42%, #59503d 100%);
+    border-top: 1.5px solid rgba(60,60,40,.35);
+  }
+  .cell{
+    position: relative;
+    flex: 1 0 auto;
+    height: 100%;
+  }
+  .culm{
+    position: absolute;
+    bottom: var(--ground-h);
+    left: 50%; transform: translateX(-50%);
+    width: var(--culm-w, 22px);
+    height: 0px;
+    border-radius: 5px 5px 2px 2px;
+    background:
+      repeating-linear-gradient(180deg,
+        transparent 0 30px,
+        rgba(30,60,30,.28) 30px 31.5px,
+        rgba(255,255,255,.34) 31.5px 33px,
+        transparent 33px 34px),
+      linear-gradient(90deg, #35673d 0%, #5f9f63 20%, #93c98c 46%, #5f9f63 76%, #2f5c36 100%);
+    box-shadow: inset 0 0 5px rgba(0,0,0,.14), 0 1px 2px rgba(40,50,30,.25);
+    transition: height .45s ease;
+  }
+  /* small leaves near the tip (visible when tall enough) */
+  .culm::before, .culm::after{
+    content: "";
+    position: absolute;
+    width: 16px; height: 7px;
+    background: linear-gradient(90deg, #4f8f55, #7fba79);
+    border-radius: 0 100% 0 100%;
+    opacity: 0;
+    transition: opacity .3s;
+    pointer-events: none;
+  }
+  .culm::before{ top: 7px; left: calc(100% - 3px); transform: rotate(-28deg); }
+  .culm::after { top: 17px; right: calc(100% - 3px); transform: rotate(206deg); }
+  .culm.leafy::before, .culm.leafy::after{ opacity: 1; }
+
+  .culm.flash{ box-shadow: 0 0 0 3px rgba(192,57,47,.55), inset 0 0 5px rgba(0,0,0,.14); }
+
+  .hlabel{
+    position: absolute;
+    left: 50%; transform: translateX(-50%);
+    bottom: 0;
+    font-family: var(--mono); font-size: 11px;
+    color: #3c4432;
+    background: rgba(255,253,246,.82);
+    border: 1px solid rgba(120,110,80,.25);
+    border-radius: 999px;
+    padding: 1px 7px;
+    white-space: nowrap;
+    transition: bottom .45s ease;
+    pointer-events: none;
+  }
+  .idx-label{
+    position: absolute;
+    left: 50%; transform: translateX(-50%);
+    bottom: 24px;
+    font-size: 12px; font-weight: 700;
+    color: #f4f0e2;
+    text-shadow: 0 1px 2px rgba(0,0,0,.35);
+    white-space: nowrap;
+    pointer-events: none;
+  }
+  .rate-label{
+    position: absolute;
+    left: 50%; transform: translateX(-50%);
+    bottom: 5px;
+    font-family: var(--mono); font-size: 10.5px;
+    color: #ded9c4;
+    white-space: nowrap;
+    pointer-events: none;
+  }
+  .cutmark{
+    position: absolute;
+    left: 50%; transform: translateX(-50%);
+    width: calc(var(--culm-w, 22px) * 2.4);
+    border-top: 2.5px dashed var(--shu);
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity .2s;
+  }
+  .cutmark.show{ opacity: .9; }
+
+  .falling{
+    position: absolute;
+    transform-origin: bottom center;
+    animation: fall .5s ease-in forwards;
+    pointer-events: none;
+    z-index: 5;
+  }
+  @keyframes fall{
+    0%  { transform: translateX(-50%) rotate(0deg);  opacity: 1; }
+    100%{ transform: translateX(-50%) rotate(78deg); opacity: 0; }
+  }
+
+  /* overlay: gridlines + backlog line (fixed over the scrolling row) */
+  .overlay{
+    position: absolute; inset: 0;
+    pointer-events: none;
+    z-index: 6;
+  }
+  .gridline{
+    position: absolute; left: 0; right: 0;
+    border-top: 1px dashed rgba(90,85,60,.35);
+  }
+  /* the 2·ΣH line — highlighted (D'Emidio conjecture bound) */
+  .gridline.two{
+    border-top: 2.5px dashed #2f6fb0;
+  }
+  .gridline.two .glabel{
+    color: #fff;
+    background: #2f6fb0;
+    border-color: #275d94;
+    font-weight: 700;
+  }
+  .gridline .glabel{
+    position: absolute; right: 8px; top: -20px;
+    font-family: var(--mono); font-size: 13px; font-weight: 600;
+    color: rgba(70,66,48,.9);
+    background: rgba(250,247,238,.85);
+    border: 1px solid rgba(140,130,95,.3);
+    border-radius: 999px;
+    padding: 2px 10px;
+  }
+  .ceilline{
+    position: absolute; left: 0; right: 0;
+    border-top: 2px solid rgba(90,85,60,.55);
+  }
+  .ceilline .glabel{
+    position: absolute; right: 8px; top: -20px;
+    font-family: var(--mono); font-size: 13px; font-weight: 700;
+    color: #4a4230;
+    background: rgba(240,233,216,.95);
+    border: 1px solid rgba(120,110,80,.5);
+    border-radius: 999px;
+    padding: 2px 12px;
+  }
+  .backlogline{
+    position: absolute; left: 0; right: 0;
+    border-top: 2.5px dashed var(--shu);
+    opacity: 0;
+    transition: top .4s ease, opacity .3s;
+  }
+  .backlogline.show{ opacity: 1; }
+  .backlogline .blabel{
+    position: absolute; left: 8px; top: -24px;
+    font-family: var(--mono); font-size: 12px; font-weight: 700;
+    color: #fff;
+    background: var(--shu);
+    border-radius: 999px;
+    padding: 2px 10px;
+    box-shadow: 0 1px 4px rgba(140,40,30,.4);
+  }
+  .backlogline.pulse .blabel{ animation: blpulse .6s ease; }
+  @keyframes blpulse{
+    0%{ transform: scale(1); } 40%{ transform: scale(1.18); } 100%{ transform: scale(1); }
+  }
+
+  .notrans .culm, .notrans .hlabel, .notrans .backlogline{ transition: none !important; }
+
+  footer{ margin-top: 6px; font-size: 11.5px; color: var(--muted); line-height: 1.7; }
+  footer .kbd{
+    font-family: var(--mono); font-size: 10.5px;
+    background: #efe9d8; border: 1px solid var(--line); border-radius: 5px;
+    padding: 1px 6px;
+  }
+
+  @media (prefers-reduced-motion: reduce){
+    .culm, .hlabel, .backlogline{ transition: none !important; }
+    .falling{ animation-duration: .01s; }
+  }
+  canvas.mob{ position: absolute; left: 6px; right: 14px; bottom: var(--ground-h); width: calc(100% - 20px); }
+  .notrans .hlabel{ transition: none !important; }
+</style>
+</head>
+<body>
+<div class="page">
+
+  <header>
+    <a href="https://github.com/ShiotaTakumi/GreedyBambooTrimming" style="display:inline-block;margin-bottom:8px;font-size:13px;color:var(--green-dk);text-decoration:none;">← Greedy Bamboo Trimming on GitHub</a>
+    <h1>Bamboo Garden Trimming Simulator<span class="sub">Reduce-Max · exact arithmetic</span></h1>
+    <p>
+      Each stalk grows at its own growth rate; every day we cut exactly one of them to keep the garden low.
+      Reduce-Max is the greedy strategy that cuts the currently tallest stalk (on a tie, the one with the largest index).
+      The maximum height ever reached is the <b>backlog</b> (vermilion dashed line). All arithmetic is exact, using BigInt rationals.
+    </p>
+  </header>
+
+  <div class="card">
+    <h2>Growth rates</h2>
+    <div class="rates-row">
+      <input id="ratesInput" type="text" spellcheck="false"
+             placeholder="e.g. 5, 4, 3, 2   or   1/2, 3/20, 27/200, 1/9, 1/88*8  (1/88*8 means 8 stalks of rate 1/88)" />
+      <button id="applyBtn" class="btn primary big">Apply</button>
+    </div>
+    <div class="presets">
+      <span class="lbl">Presets:</span>
+      <button id="preset12" class="btn preset" data-preset="1/2, 3/20, 27/200, 1/9, 1/88*8">Counterexample with 12 stalks</button>
+      <button id="preset1077" class="btn preset" data-preset="2/5, 8/55, 16/231, 320/4851, 3200/53361, 1/6178*1072">Counterexample with 1077 stalks</button>
+      <button id="preset3426" class="btn preset" data-preset="2/5, 8/55, 16/231, 320/4851, 3200/53361, 1/20007*3421">Counterexample with 3426 stalks</button>
+      <button class="btn preset" data-preset="5, 4, 3, 2">Small example (5, 4, 3, 2)</button>
+    </div>
+    <div id="msg"></div>
+  </div>
+
+  <div class="card">
+    <h2>Controls</h2>
+    <div class="controls">
+      <button id="playBtn" class="btn primary big">▶ Play</button>
+      <button id="resetBtn" class="btn danger">↺ Reset</button>
+      <div class="sep"></div>
+      <button id="backBtn" class="btn">◀ Back 1 day</button>
+      <button id="fwdBtn" class="btn">Forward 1 day ▶</button>
+      <div class="sep"></div>
+      <div class="speed-wrap">
+        <label for="speedInput">Speed</label>
+        <input id="speedInput" type="range" min="0" max="11" step="1" value="2" />
+        <span class="val" id="speedLabel">2 days/s</span>
+      </div>
+      <div class="sep"></div>
+      <div class="jump-wrap">
+        <label for="jumpInput">Go to day</label>
+        <input id="jumpInput" type="number" min="0" step="1" value="0" />
+        <button id="jumpBtn" class="btn">Go</button>
+      </div>
+      <button id="nearBtn" class="btn">20 days before a stalk exceeds 2·ΣH</button>
+    </div>
+    <div class="stats">
+      <div class="pill"><span class="k">Day</span><span class="v" id="dayStat">Day 0 (initial state)</span></div>
+      <div class="pill plain"><span class="k">ΣH</span><span class="v" id="sumStat">-</span></div>
+      <div class="pill shu"><span class="k">Backlog</span><span class="v" id="backlogStat">-</span></div>
+      <div class="pill shu"><span class="k">Backlog / ΣH</span><span class="v" id="ratioStat">-</span></div>
+      <div class="pill plain"><span class="k">Last cut</span><span class="v" id="cutStat">-</span></div>
+    </div>
+  </div>
+
+  <div class="card stage-card">
+    <div class="stage" id="stage">
+      <div class="scroller" id="scroller">
+        <div class="row" id="row"></div>
+      </div>
+      <div class="overlay" id="overlay"></div>
+    </div>
+    <footer>
+      The vertical axis is capped at 4·ΣH (a known upper bound: backlog &lt; 4·ΣH). The computation itself continues exactly, without truncation.
+      Keys: <span class="kbd">Space</span> play/pause &nbsp; <span class="kbd">←</span> back 1 day &nbsp; <span class="kbd">→</span> forward 1 day
+    </footer>
+  </div>
+
+</div>
+
+<script>
+"use strict";
+
+/* ================= Exact rational arithmetic (BigInt) ================= */
+/* === CORE START === */
+const absBI = (x) => (x < 0n ? -x : x);
+const gcdBI = (a, b) => {
+  a = absBI(a); b = absBI(b);
+  while (b !== 0n) { const t = a % b; a = b; b = t; }
+  return a;
+};
+const pow10BI = (n) => {
+  let r = 1n;
+  for (let i = 0; i < n; i++) r *= 10n;
+  return r;
+};
+
+class Frac {
+  constructor(n, d = 1n) {
+    if (d === 0n) throw new Error("Frac: division by zero");
+    if (d < 0n) { n = -n; d = -d; }
+    if (n === 0n) { this.n = 0n; this.d = 1n; return; }
+    const g = gcdBI(n, d);
+    this.n = n / g;
+    this.d = d / g;
+  }
+  static ZERO() { return new Frac(0n, 1n); }
+  add(o) { return new Frac(this.n * o.d + o.n * this.d, this.d * o.d); }
+  mul(o) { return new Frac(this.n * o.n, this.d * o.d); }
+  div(o) {
+    if (o.n === 0n) throw new Error("Frac: division by zero");
+    return new Frac(this.n * o.d, this.d * o.n);
+  }
+  cmp(o) {
+    const L = this.n * o.d, R = o.n * this.d;
+    return (L < R) ? -1 : (L > R ? 1 : 0);
+  }
+  /* robust for big numerator/denominator */
+  toNumber() {
+    const q = (this.n * 1000000000000n) / this.d;
+    return Number(q) / 1e12;
+  }
+  toFracString() {
+    return (this.d === 1n) ? this.n.toString() : `${this.n}/${this.d}`;
+  }
+  static fromString(raw) {
+    let s = String(raw).trim();
+    if (s === "") return null;
+    s = s.replace(/，/g, "").replace(/／/g, "/").replace(/,/g, "");
+    if (s.includes("/")) {
+      const p = s.split("/");
+      if (p.length !== 2) return null;
+      const a = p[0].trim(), b = p[1].trim();
+      if (!/^[+-]?\d+$/.test(a) || !/^[+-]?\d+$/.test(b)) return null;
+      const d = BigInt(b);
+      if (d === 0n) return null;
+      return new Frac(BigInt(a), d);
+    }
+    const m = s.match(/^([+-]?)(\d*)(?:\.(\d*))?$/);
+    if (!m) return null;
+    const sign = (m[1] === "-") ? -1n : 1n;
+    const intPart = (m[2] && m[2].length) ? m[2] : "0";
+    const fracPart = (m[3] && m[3].length) ? m[3] : "";
+    if (intPart === "0" && fracPart === "") {
+      if (m[2] === "" && m[3] === undefined) return null;
+    }
+    const digits = (intPart + fracPart).replace(/^0+(?=\d)/, "") || "0";
+    return new Frac(sign * BigInt(digits), pow10BI(fracPart.length));
+  }
+}
+
+/* One garden under Reduce-Max, exactly.
+   A height is (days since the last cut) x (growth rate), kept as an integer over a common denominator.
+   Neighboring stalks with the same rate form a run; the tallest stalk of a run is the one cut longest ago.
+   Tie-break: the LARGEST index among the tallest is cut. */
+class Garden {
+  constructor(rates) {
+    this.k = rates.length;
+    this.den = rates.reduce((d, r) => d * r.d / gcdBI(d, r.d), 1n);
+    this.w = rates.map(r => r.n * (this.den / r.d));
+    this.sum = this.w.reduce((a, b) => a + b, 0n);
+    this.runs = [];
+    for (let i = 0; i < this.k; i++) {
+      const last = this.runs[this.runs.length - 1];
+      if (last && last.w === this.w[i]) last.size++;
+      else this.runs.push({ from: i, size: 1, w: this.w[i] });
+    }
+    this.reset();
+  }
+  reset() {
+    this.day = 0;
+    this.last = new Int32Array(this.k);           /* day of the last cut of each stalk */
+    this.backlog = 0n; this.backlogDay = 0;
+    this.lastCutIdx = -1; this.lastCutH = 0n;
+    for (const run of this.runs) {
+      run.head = 0;                               /* the queue is a ring, the tallest stalk first */
+      run.queue = Int32Array.from({ length: run.size }, (_, j) => run.from + run.size - 1 - j);
+    }
+  }
+  /* the stalk that will be cut on the next day, and its height just before the cut */
+  next() {
+    const t = this.day + 1;
+    let h = -1n, i = -1, run = null;
+    for (const r of this.runs) {
+      const j = r.queue[r.head], x = BigInt(t - this.last[j]) * r.w;
+      if (x >= h) { h = x; i = j; run = r; }
+    }
+    return { i, h, run };
+  }
+  step() {
+    const c = this.next();
+    this.day++;
+    this.last[c.i] = this.day;
+    c.run.head = (c.run.head + 1) % c.run.size;
+    this.lastCutIdx = c.i; this.lastCutH = c.h;
+    if (c.h > this.backlog) { this.backlog = c.h; this.backlogDay = this.day; }
+    return c;
+  }
+  goTo(day) {
+    if (day < this.day) this.reset();
+    while (this.day < day) this.step();
+  }
+  frac(x) { return new Frac(x, this.den); }
+  height(i, grown) { return this.frac(BigInt(this.day - this.last[i] + (grown ? 1 : 0)) * this.w[i]); }
+  /* the first day on which a stalk is taller than twice the sum of the growth rates */
+  firstAboveTwo(limit) {
+    const g = new Garden([]);
+    Object.assign(g, { k: this.k, den: this.den, w: this.w, sum: this.sum, runs: this.runs.map(r => ({ ...r })) });
+    g.reset();
+    while (g.day < limit) if (g.step().h > 2n * g.sum) return g.day;
+    return null;
+  }
+}
+/* === CORE END === */
+
+/* ================= App state ================= */
+const MAX_K = 5000;
+const MAX_DAY = 100000;
+const VISIBLE = 20;                 /* stalks visible without scrolling */
+const MOB_MIN = 40;                 /* a last run at least this long is drawn as one mob */
+const SPEEDS = [0.5, 1, 2, 4, 8, 16, 24, 50, 100, 250, 500, 1000];
+
+let rates = [];                     /* Frac[] */
+let k = 0;
+let garden = null;
+let mobFrom = 0;                    /* the stalks from this index on are drawn as the mob */
+let sumH = Frac.ZERO();
+let ceilNum = 1;                    /* 4 * ΣH as number (display ceiling) */
+let playing = false, paused = false;/* paused: stopped before a cut, with a stalk above 2·ΣH */
+let peakSeen = false;
+let speed = 2;                      /* days per second */
+let timers = [], frame = 0;
+
+/* DOM */
+const $ = (id) => document.getElementById(id);
+const ratesInput = $("ratesInput"), applyBtn = $("applyBtn"), msg = $("msg");
+const playBtn = $("playBtn"), resetBtn = $("resetBtn");
+const backBtn = $("backBtn"), fwdBtn = $("fwdBtn"), nearBtn = $("nearBtn");
+const speedInput = $("speedInput"), speedLabel = $("speedLabel");
+const jumpInput = $("jumpInput"), jumpBtn = $("jumpBtn");
+const dayStat = $("dayStat"), sumStat = $("sumStat"), backlogStat = $("backlogStat");
+const ratioStat = $("ratioStat"), cutStat = $("cutStat");
+const stage = $("stage"), scroller = $("scroller"), row = $("row"), overlay = $("overlay");
+
+const cells = [];                   /* { culm, hlabel, cutmark } */
+let mob = null;                     /* { canvas, label } */
+
+/* ================= Formatting ================= */
+function fmtDec(x, digits = 4) {
+  if (!Number.isFinite(x)) return "?";
+  return x.toFixed(digits).replace(/\.?0+$/, "");
+}
+function fmtExact(f, decDigits = 4) {
+  /* short exact fraction if reasonable, else decimal approximation */
+  const fs = f.toFracString();
+  return fs.length <= 10 ? fs : "≈" + fmtDec(f.toNumber(), decDigits);
+}
+function setMsg(text, kind) { msg.textContent = text; msg.className = kind || ""; }
+
+/* ================= Stage ================= */
+const GROUND = 46;                  /* keep in sync with --ground-h */
+function plotHeight() { return stage.clientHeight - GROUND - 16; }
+function pxOf(f) { return f.toNumber() / ceilNum * plotHeight(); }
+function yTopOf(px) { return stage.clientHeight - GROUND - px; }
+
+function div(className, parent, text) {
+  const e = document.createElement("div");
+  e.className = className;
+  if (text !== undefined) e.textContent = text;
+  parent.appendChild(e);
+  return e;
+}
+function buildStage() {
+  row.innerHTML = "";
+  cells.length = 0;
+  mob = null;
+  const withMob = mobFrom < k, shown = withMob ? mobFrom : k;
+  row.style.width = (!withMob && k > VISIBLE) ? (k / VISIBLE * 100) + "%" : "100%";
+  div("ground", row);
+
+  const cellW = withMob ? Math.min(92, scroller.clientWidth * 0.5 / Math.max(1, shown))
+                        : scroller.clientWidth / Math.min(k, VISIBLE);
+  row.style.setProperty("--culm-w", Math.max(10, Math.min(26, Math.floor(cellW * 0.3))) + "px");
+  for (let i = 0; i < shown; i++) {
+    const cell = div("cell", row);
+    if (withMob) cell.style.flex = `0 0 ${cellW}px`;
+    const culm = div("culm", cell), cutmark = div("cutmark", cell), hlabel = div("hlabel", cell, "0");
+    div("idx-label", cell, `B${i + 1}`);
+    div("rate-label", cell, fmtExact(rates[i], 3)).title = `growth rate h_${i + 1} = ${rates[i].toFracString()}`;
+    cells.push({ culm, hlabel, cutmark });
+  }
+  if (withMob) {
+    const cell = div("cell", row);
+    cell.style.flex = "1 1 0";
+    const canvas = document.createElement("canvas");
+    canvas.className = "mob";
+    cell.appendChild(canvas);
+    const label = div("hlabel", cell, "");
+    div("idx-label", cell, `B${mobFrom + 1} to B${k}: the mob, ${k - mobFrom} stalks`);
+    div("rate-label", cell, `${rates[k - 1].toFracString()} each`);
+    mob = { canvas, label };
+  }
+  buildOverlay();
+}
+function buildOverlay() {
+  overlay.innerHTML = "";
+  /* gridlines at 1·ΣH, 2·ΣH, 3·ΣH and the ceiling 4·ΣH */
+  for (let m = 1; m <= 3; m++) {
+    const g = div("gridline" + (m === 2 ? " two" : ""), overlay);
+    g.style.top = yTopOf(plotHeight() * m / 4) + "px";
+    div("glabel", g, m === 2 ? `2·ΣH = ${fmtDec(sumH.toNumber() * 2, 4)} (the conjecture)` : `${m}·ΣH`);
+  }
+  const c = div("ceilline", overlay);
+  c.style.top = yTopOf(plotHeight()) + "px";
+  div("glabel", c, "4·ΣH (upper bound)");
+  const bl = div("backlogline", overlay);
+  bl.id = "backlogline";
+  div("blabel", bl).id = "backlogLabel";
+}
+
+/* ================= Rendering ================= */
+/* grown: the heights just after the stalks grow on the next day; cut: index to mark in the mob */
+function renderHeights(grown, durSec, cut = -1) {
+  for (let i = 0; i < cells.length; i++) {
+    const h = garden.height(i, grown), px = Math.max(0, pxOf(h)), c = cells[i];
+    c.culm.style.transitionDuration = durSec + "s";
+    c.hlabel.style.transitionDuration = durSec + "s";
+    c.culm.style.height = px + "px";
+    c.hlabel.style.bottom = (GROUND + px + 5) + "px";
+    c.hlabel.textContent = fmtExact(h, 3);
+    c.culm.classList.toggle("leafy", px > 30);
+  }
+  if (mob) renderMob(grown, cut);
+}
+function renderMob(grown, cut) {
+  const { canvas, label } = mob, W = canvas.clientWidth, H = plotHeight(), n = k - mobFrom;
+  const dpr = window.devicePixelRatio || 1;
+  if (canvas.width !== Math.round(W * dpr) || canvas.height !== Math.round(H * dpr)) {
+    canvas.width = Math.round(W * dpr);
+    canvas.height = Math.round(H * dpr);
+  }
+  const ctx = canvas.getContext("2d");
+  ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+  ctx.clearRect(0, 0, W, H);
+  const unit = rates[k - 1].toNumber() / ceilNum * H, today = garden.day + (grown ? 1 : 0);
+  ctx.beginPath();
+  ctx.moveTo(0, H);
+  let oldest = today;
+  for (let j = 0; j < n; j++) {
+    const y = H - (today - garden.last[mobFrom + j]) * unit;
+    ctx.lineTo(j * W / n, y);
+    ctx.lineTo((j + 1) * W / n, y);
+    oldest = Math.min(oldest, garden.last[mobFrom + j]);
+  }
+  ctx.lineTo(W, H);
+  ctx.fillStyle = "#7db77b";
+  ctx.fill();
+  if (cut >= mobFrom) {
+    const h = (today - garden.last[cut]) * unit, w = Math.max(4, W / n);
+    ctx.fillStyle = "#c0392f";
+    ctx.fillRect((cut - mobFrom + 0.5) * W / n - w / 2, H - h, w, h);
+  }
+  const top = garden.frac(BigInt(today - oldest) * garden.w[k - 1]);
+  label.style.transitionDuration = "0s";
+  label.style.bottom = (GROUND + pxOf(top) + 5) + "px";
+  label.textContent = `tallest of the mob ${fmtExact(top, 3)}`;
+}
+function renderCutmark() {
+  for (const c of cells) c.cutmark.classList.remove("show");
+  const c = cells[garden.lastCutIdx];
+  if (c) {
+    c.cutmark.style.bottom = (GROUND + Math.max(0, pxOf(garden.frac(garden.lastCutH)))) + "px";
+    c.cutmark.classList.add("show");
+  }
+}
+function renderBacklog(value, day, pulse) {
+  const bl = $("backlogline"), blb = $("backlogLabel");
+  if (value === 0n) { bl.classList.remove("show"); return; }
+  const f = garden.frac(value);
+  bl.style.top = yTopOf(pxOf(f)) + "px";
+  blb.textContent = `backlog ${fmtExact(f, 4)}`;
+  blb.title = `backlog = ${f.toFracString()} (day ${day})`;
+  bl.classList.add("show");
+  if (pulse) {
+    bl.classList.remove("pulse");
+    void bl.offsetWidth;            /* restart the animation */
+    bl.classList.add("pulse");
+  }
+}
+function renderStats(value, day, dayText) {
+  dayStat.textContent = dayText || (garden.day === 0 ? "Day 0 (initial state)" : `Day ${garden.day} (after the cut)`);
+  cutStat.textContent = garden.lastCutIdx < 0 ? "-"
+    : `B${garden.lastCutIdx + 1} (height ${fmtExact(garden.frac(garden.lastCutH), 3)})`;
+  if (value > 0n) {
+    const f = garden.frac(value), ratio = f.div(sumH);
+    backlogStat.textContent = `${fmtExact(f, 4)} (day ${day})`;
+    backlogStat.title = f.toFracString();
+    ratioStat.textContent = fmtDec(ratio.toNumber(), 6);
+    ratioStat.title = ratio.toFracString();
+  } else {
+    backlogStat.textContent = ratioStat.textContent = "-";
+    backlogStat.title = ratioStat.title = "";
+  }
+  if (document.activeElement !== jumpInput) jumpInput.value = String(garden.day);
+}
+function renderAll(durSec = 0) {
+  stage.classList.toggle("notrans", durSec === 0);
+  renderHeights(false, durSec);
+  renderCutmark();
+  renderBacklog(garden.backlog, garden.backlogDay, false);
+  renderStats(garden.backlog, garden.backlogDay);
+  if (durSec === 0) { void stage.offsetWidth; stage.classList.remove("notrans"); }
+}
+
+/* ================= Playing ================= */
+function clearTimers() {
+  for (const t of timers) clearTimeout(t);
+  timers = [];
+  cancelAnimationFrame(frame);
+}
+function later(ms, f) { timers.push(setTimeout(f, ms)); }
+
+function cutVisual(i, durCut) {
+  const c = cells[i];
+  if (!c) return;
+  const clone = c.culm.cloneNode(false);          /* falling clone of the culm */
+  clone.classList.add("falling");
+  clone.classList.remove("flash");
+  clone.style.transitionDuration = "0s";
+  c.culm.parentElement.appendChild(clone);
+  setTimeout(() => clone.remove(), 600);
+  c.culm.classList.add("flash");
+  setTimeout(() => c.culm.classList.remove("flash"), 320);
+  c.culm.style.transitionDuration = c.hlabel.style.transitionDuration = durCut + "s";
+  c.culm.style.height = "0px";
+  c.hlabel.style.bottom = (GROUND + 5) + "px";
+  c.hlabel.textContent = "0";
+  c.culm.classList.remove("leafy");
+}
+/* Stop just after the growth when a stalk is above 2·ΣH for the first time. */
+function stopsAtPeak(c) { return !peakSeen && c.h > 2n * garden.sum; }
+function showPeak(c, durSec) {
+  peakSeen = true;
+  playing = false;
+  paused = true;
+  clearTimers();
+  playBtn.textContent = "▶ Play";
+  stage.classList.remove("notrans");
+  renderHeights(true, durSec, c.i);
+  const day = garden.day + 1, f = garden.frac(c.h);
+  if (c.h > garden.backlog) {
+    renderBacklog(c.h, day, true);
+    renderStats(c.h, day, `Day ${day} (before the cut)`);
+  }
+  setMsg(`Day ${day}: B${c.i + 1} reaches height ${fmtExact(f, 4)}, above 2·ΣH = ${fmtDec(sumH.toNumber() * 2, 4)}. ` +
+         `The ratio is ${fmtDec(f.div(sumH).toNumber(), 6)}. This is a counterexample.`, "warn");
+}
+function finishDay(durCut) {
+  const before = garden.backlog, c = garden.step();
+  cutVisual(c.i, durCut);
+  if (mob) renderMob(false, -1);
+  renderCutmark();
+  renderBacklog(garden.backlog, garden.backlogDay, garden.backlog > before);
+  renderStats(garden.backlog, garden.backlogDay);
+}
+function playTick() {
+  if (!playing) return;
+  const D = 1000 / speed;                         /* ms per day */
+  if (speed > 24) { fastFrame(performance.now(), 0); return; }
+  const c = garden.next();
+  if (paused) { paused = false; finishDay(Math.min(0.3, D * 0.00025)); later(D * 0.38, playTick); return; }
+  if (stopsAtPeak(c)) { showPeak(c, Math.min(0.6, D * 0.00058)); return; }
+  stage.classList.remove("notrans");
+  renderHeights(true, Math.min(0.6, D * 0.00058), c.i);
+  later(D * 0.62, () => {
+    if (!playing) return;
+    finishDay(Math.min(0.3, D * 0.00025));
+    later(D * 0.38, playTick);
+  });
+}
+/* Above 24 days per second, several days per frame. */
+function fastFrame(then, rest) {
+  frame = requestAnimationFrame((now) => {
+    if (!playing) return;
+    if (speed <= 24) { renderAll(0); playTick(); return; }
+    rest += Math.min(0.1, (now - then) / 1000) * speed;
+    for (; rest >= 1; rest--) {
+      if (!paused) { const c = garden.next(); if (stopsAtPeak(c)) { showPeak(c, 0.5); return; } }
+      paused = false;
+      garden.step();
+    }
+    renderAll(0);
+    fastFrame(now, rest);
+  });
+}
+function setPlaying(p) {
+  if (p === playing) return;
+  playing = p;
+  clearTimers();
+  playBtn.textContent = playing ? "⏸ Pause" : "▶ Play";
+  if (playing) playTick();
+  else { paused = false; renderAll(0.15); }       /* snap back to the last completed day */
+}
+function stop() { setPlaying(false); clearTimers(); paused = false; }
+
+/* ================= Input handling ================= */
+/* "1/6178*1072" stands for 1072 stalks of growth rate 1/6178 */
+function parseRates(text) {
+  const tokens = text.replace(/\s*[*×]\s*/g, "*").split(/[\s,、，]+/).filter(t => t.length > 0);
+  if (tokens.length === 0) return { ok: false, err: "Please enter the growth rates." };
+  const out = [];
+  for (let i = 0; i < tokens.length; i++) {
+    const [value, times = "1", ...rest] = tokens[i].split("*");
+    const f = Frac.fromString(value);
+    if (!f || rest.length || !/^\d+$/.test(times)) return { ok: false, err: `Could not parse value ${i + 1}: "${tokens[i]}"` };
+    if (f.cmp(Frac.ZERO()) <= 0) return { ok: false, err: `Value ${i + 1} must be positive: "${tokens[i]}"` };
+    if (out.length + Number(times) > MAX_K) return { ok: false, err: `At most ${MAX_K} stalks are supported.` };
+    for (let j = 0; j < Number(times); j++) out.push(f);
+  }
+  return out.length ? { ok: true, rates: out } : { ok: false, err: "Please enter the growth rates." };
+}
+function applyRates(text) {
+  const r = parseRates(text);
+  if (!r.ok) { setMsg(r.err, "warn"); return false; }
+  stop();
+  rates = r.rates;
+  k = rates.length;
+  garden = new Garden(rates);
+  sumH = garden.frac(garden.sum);
+  ceilNum = sumH.toNumber() * 4;
+  peakSeen = false;
+  const lastRun = garden.runs[garden.runs.length - 1];
+  mobFrom = lastRun.size >= MOB_MIN ? lastRun.from : k;
+  buildStage();
+  renderAll(0);
+  sumStat.textContent = fmtExact(sumH, 4);
+  sumStat.title = sumH.toFracString();
+  setMsg(`Set ${k} stalks (ΣH = ${sumH.toFracString()}). The conjecture says that no stalk exceeds 2·ΣH.`, "ok");
+  return true;
+}
+
+/* ================= Events ================= */
+applyBtn.addEventListener("click", () => applyRates(ratesInput.value));
+ratesInput.addEventListener("keydown", (e) => { if (e.key === "Enter") applyRates(ratesInput.value); });
+document.querySelectorAll(".btn.preset").forEach(btn => btn.addEventListener("click", () => {
+  ratesInput.value = btn.dataset.preset;
+  applyRates(ratesInput.value);
+}));
+playBtn.addEventListener("click", () => setPlaying(!playing));
+resetBtn.addEventListener("click", () => {
+  stop();
+  garden.reset();
+  peakSeen = false;
+  renderAll(0);
+  setMsg("Reset to the initial state.", "ok");
+});
+fwdBtn.addEventListener("click", () => {
+  if (playing) stop();
+  clearTimers();
+  if (paused) { paused = false; finishDay(0.16); return; }
+  const c = garden.next();
+  if (stopsAtPeak(c)) { showPeak(c, 0.22); return; }
+  renderAll(0);
+  renderHeights(true, 0.22, c.i);
+  const day = garden.day;
+  later(260, () => { if (garden.day === day) finishDay(0.16); });
+});
+backBtn.addEventListener("click", () => {
+  const wasPaused = paused;
+  stop();
+  if (garden.day === 0) { setMsg("Already at day 0.", "warn"); return; }
+  goToDay(wasPaused ? garden.day : garden.day - 1);
+});
+function goToDay(n) {
+  stop();
+  garden.goTo(n);
+  peakSeen = garden.backlog > 2n * garden.sum;
+  renderAll(0);
+}
+function doJump() {
+  const n = Math.floor(Number(jumpInput.value));
+  if (!Number.isFinite(n) || n < 0) { setMsg("The day must be a non-negative integer.", "warn"); return; }
+  if (n > MAX_DAY) { setMsg(`You can jump up to day ${MAX_DAY}.`, "warn"); return; }
+  goToDay(n);
+  setMsg(`Jumped to day ${n}.`, "ok");
+}
+jumpBtn.addEventListener("click", doJump);
+jumpInput.addEventListener("keydown", (e) => { if (e.key === "Enter") doJump(); });
+nearBtn.addEventListener("click", () => {
+  const day = garden.firstAboveTwo(MAX_DAY);
+  if (day === null) { setMsg(`No stalk exceeds 2·ΣH up to day ${MAX_DAY}.`, "warn"); return; }
+  goToDay(Math.max(0, day - 20));
+  setMsg(`A stalk exceeds 2·ΣH for the first time on day ${day}. Now at day ${garden.day}: press ▶ Play.`, "ok");
+});
+speedInput.max = String(SPEEDS.length - 1);
+function setSpeed() {
+  speed = SPEEDS[Number(speedInput.value)];
+  speedLabel.textContent = `${speed} days/s`;
+}
+speedInput.addEventListener("input", setSpeed);
+
+document.addEventListener("keydown", (e) => {
+  const tag = document.activeElement && document.activeElement.tagName;
+  if ((tag === "INPUT" && document.activeElement.type !== "range") || tag === "TEXTAREA") return;
+  if (e.code === "Space") { e.preventDefault(); if (tag === "BUTTON") document.activeElement.blur(); setPlaying(!playing); }
+  else if (tag === "INPUT") return;
+  else if (e.key === "ArrowRight") { e.preventDefault(); fwdBtn.click(); }
+  else if (e.key === "ArrowLeft") { e.preventDefault(); backBtn.click(); }
+});
+let resizeTimer = null;
+window.addEventListener("resize", () => {
+  clearTimeout(resizeTimer);
+  resizeTimer = setTimeout(() => { if (k > 0) { buildStage(); renderAll(0); } }, 150);
+});
+
+/* ================= Boot ================= */
+/* index.html?example=12, 1077 or 3426 opens that counterexample */
+setSpeed();
+const wanted = new URLSearchParams(location.search).get("example") || "12";
+($("preset" + wanted.replace(/\D/g, "")) || $("preset12")).click();
+</script>
+</body>
+</html>
