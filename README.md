@@ -1,0 +1,88 @@
+# Greedy Bamboo Trimming
+
+**Akitoshi Kawamura** (Kyoto University), **Hirotaka Ono** (Nagoya University), and **Takumi Shiota**
+(University of Hyogo)
+
+In *Bamboo Garden Trimming* [GKL+17], every stalk of bamboo grows at its own constant rate, and we cut
+one stalk to the ground each day. The greedy strategy *Reduce-Max* [GKL+17] always cuts the tallest
+stalk. D'Emidio et al. [DDN19] conjectured that the tallest stalk then stays below twice the sum of the
+growth rates. This conjecture is already known to fail in general [JKL26, JK26, Jun26]. We give three
+more counterexamples, with 12, 1077, and 3426 stalks, in which the tallest stalk reaches 2.026, 2.187,
+and 2.193 times the sum, respectively. A short Python program checks them exactly. We will post a paper
+with the details on arXiv soon.
+
+![Reduce-Max on the 12 stalks, day by day: the tallest stalk turns red and is cut, and on day 96 a stalk reaches height 2, above twice the sum of the rates](docs/img/reduce_max_12.svg)
+
+Every day of the three counterexamples can be played in the [simulator](https://shiotatakumi.github.io/GreedyBambooTrimming/).
+
+| Stalks | Fast stalks (one of each rate) | Mob stalks | A stalk reaches height 2 on | 2 / sum of the rates |
+|---:|---|---|---:|---:|
+| [**12**](https://shiotatakumi.github.io/GreedyBambooTrimming/?example=12) | 1/2, 3/20, 27/200, 1/9 | 8 of rate 1/88 | day 96 | 39600/19543 = **2.026…** |
+| [**1077**](https://shiotatakumi.github.io/GreedyBambooTrimming/?example=1077) | 2/5, 8/55, 16/231, 320/4851, 3200/53361 | 1072 of rate 1/6178 | day 7454 | 7849149/3587737 = **2.187…** |
+| [**3426**](https://shiotatakumi.github.io/GreedyBambooTrimming/?example=3426) | the same five rates as above | 3421 of rate 1/20007 | day 24047 | 33891858/15448645 = **2.193…** |
+
+*Mob stalks* are slow stalks that all have the same rate. All stalks start at height 0, and heights are
+measured just after the stalks grow. When several stalks are tallest, we cut the slowest of them. The
+counterexamples do not depend on this rule: if the rates are increased very slightly, stalks with
+different rates never tie before that day, and the ratio stays almost the same.
+
+## Counterexamples so far
+
+The *ratio* is the largest height divided by the sum of the growth rates. The table lists the
+counterexamples that we know of, that is, those with a ratio above 2, in the order in which they were
+posted or presented. For Jung, it lists the one with the fewest stalks and the one with the largest
+ratio.
+
+| Date | Counterexample | Stalks | Ratio |
+|---|---|---:|---:|
+| 20 February 2026 | Jasińska, Kuszmaul, and Lee [JKL26]; see also [JK26] | 2702 | 2.076 |
+| 18 August 2026 | Kawamura, Ono, and Shiota [KOS26a] | more and more | approaches 2.142… |
+| 3 September 2026 | Kawamura, Ono, and Shiota [KOS26b] | 15 | 2.0006… |
+| 3 September 2026 | Kawamura, Ono, and Shiota [KOS26a, KOS26b], in the talks | 12 | 2.026… |
+| 25 December 2026 | Jung [Jun26] | 10 | 2.021…, later 2.028… |
+| 25 December 2026 | Jung [Jun26] | 5903 | 2.180… |
+| 26 December 2026 | Wang and Boundless Research Team [WB26] | 33 | 2.015… |
+| December 2026 | **here** | **1077** | **2.187…** |
+| December 2026 | **here** | **3426** | **2.193…** |
+
+## Talks
+
+The counterexample with 12 stalks was presented at the 209th meeting of the IPSJ Special Interest Group
+on Algorithms (3 September 2026) and at JCDCG³ 2026 (9 September 2026), together with a construction
+whose ratio approaches 263250/122893 = 2.142…. The counterexamples with 1077 and 3426 stalks are new.
+
+## Use of AI
+
+The program, the simulator, the figure, and the documents of this repository were written with the help
+of an AI assistant (Claude, Anthropic). The rates and the numbers of the mob stalks in the
+counterexamples with 1077 and 3426 stalks were also chosen with its help. The authors checked all of
+them. Takumi Shiota takes full responsibility for the contents of this repository.
+
+## References
+
+- [DDN19] M. D'Emidio, G. Di Stefano, and A. Navarra. Bamboo garden trimming problem: priority
+  schedulings. *Algorithms* 12(4):74, 2019. <https://doi.org/10.3390/a12040074>
+- [GKL+17] L. Gąsieniec, R. Klasing, C. Levcopoulos, A. Lingas, J. Min, and T. Radzik. Bamboo garden
+  trimming problem (perpetual maintenance of machines with different attendance urgency factors). In
+  *SOFSEM 2017: Theory and Practice of Computer Science*, LNCS 10139, pages 229–240, 2017.
+  <https://doi.org/10.1007/978-3-319-51963-0_18>
+- [JK26] K. Jasińska and J. Kuszmaul. Greedy is not optimal for bamboo garden trimming. arXiv:2612.39661,
+  December 2026. <https://arxiv.org/abs/2612.39661>
+- [JKL26] K. Jasińska, J. Kuszmaul, and G. Lee. Strengths and limitations of greedy in cup games.
+  arXiv:2602.18610v1, February 2026. <https://arxiv.org/abs/2602.18610v1>
+- [Jun26] H. C. Jung. Backlog lower bounds for greedy bamboo garden trimming. Preprint, Zenodo, December
+  2026. <https://doi.org/10.5281/zenodo.25622564>
+- [KOS26a] A. Kawamura, H. Ono, and T. Shiota. On the backlog of the greedy strategy for bamboo garden
+  trimming. In *28th Japan Conference on Discrete and Computational Geometry, Graphs, and Games
+  (JCDCG³ 2026)*, [book of abstracts](https://drive.google.com/file/d/1Q8neiLvYUTj0X5v4TLsO9Z6KhwoS-O_j/view),
+  pages 152–153, posted on 18 August 2026.
+  [Slides](https://shiotatakumi.github.io/MyPage/download/260909-JCDCGGG-2026-Slide.pdf) (posted on 28
+  December 2026).
+- [KOS26b] A. Kawamura, H. Ono, and T. Shiota. 竹叢伐採における貪欲戦略の残叢上界 (in Japanese). IPSJ SIG
+  Technical Report, 2026-AL-209(9):1–8, September 2026. <https://ipsj.ixsq.nii.ac.jp/records/2011278>.
+  The counterexample with 12 stalks is in the
+  [slides](https://shiotatakumi.github.io/MyPage/download/260903-AL-209-Slide.pdf) (posted on 28 December
+  2026).
+- [WB26] S. Wang and Boundless Research Team. A thirty-three-bamboo counterexample refuting backlog two
+  for the Reduce-Max trimming algorithm. Preprint, Zenodo, December 2026.
+  <https://doi.org/10.5281/zenodo.25653865>
