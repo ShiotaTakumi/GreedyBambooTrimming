@@ -149,6 +149,7 @@ responsibility for the contents of this repository. For the paper, see its ackno
 - To cite this repository: [CITATION.cff](CITATION.cff) (GitHub shows it under "Cite this
   repository"). Archived at Zenodo: [![DOI](https://zenodo.org/badge/DOI/10.5281/zenodo.25780116.svg)](https://doi.org/10.5281/zenodo.25780116)
   - All versions: <https://doi.org/10.5281/zenodo.25780116>
+  - Version 0.4.1 (2026-12-31): <https://doi.org/10.5281/zenodo.25822164>
   - Version 0.4.0 (2026-12-31): <https://doi.org/10.5281/zenodo.25798863>
   - Version 0.3.0 (2026-12-30): <https://doi.org/10.5281/zenodo.25793123>
   - Version 0.2.0 (2026-12-30): <https://doi.org/10.5281/zenodo.25792882>
