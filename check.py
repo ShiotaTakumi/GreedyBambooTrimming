@@ -11,6 +11,8 @@ For each counterexample the program checks that
   3. after the rates are increased very slightly, stalks with different rates never tie for the
      tallest before that day, and the ratio is still above the value given in README.md, whether the
      slowest or the fastest of the tallest stalks is cut.
+The mob stalks of the 3371046 stalks have 36 slightly different rates; there the rates are increased by a
+tenth of the amount used for the others. This counterexample is checked last and takes most of the time.
 
 For the 457 stalks that bound the approximation ratio, it checks that Reduce-Max reaches height 2, in the
 same way, and that the schedule given in README.md never lets a stalk grow above height 1.
@@ -30,6 +32,8 @@ SIX_B = [F(n, 10**10) for n in (4000000000, 1066666667, 995561113, 633538893, 60
 SIX_C = [F(n, 10**10) for n in (4000000000, 1066666667, 995555556, 633535355, 604738451, 294994530)]
 SIX_D = [F(n, 10**10) for n in (4000000000, 1066666668, 711111113, 677267145, 645026251, 490237144)]
 SIX_E = [F(n, 10**10) for n in (4000000000, 1066666678, 711114119, 677252407, 645002699, 490213089)]
+SIX_G = [F(n, 10**10) for n in (4000000000, 1000000017, 882354466, 643194656, 613910545, 584771691)]
+SIX_H = [F(n, 10**10) for n in (4000000000, 1000000986, 882356923, 643049607, 613819330, 584605290)]
 
 # Fast stalks, rate and number of the mob stalks, day on which height 2 is reached,
 # 2 / (sum of the rates), and a lower bound on this ratio.
@@ -43,7 +47,30 @@ COUNTEREXAMPLES = [
     (SIX_C, F(1, 10000000), 1498742, 11799998, F(20000000000, 9094232559), F(21991, 10000)),
     (SIX_D, F(1, 1000000), 149333, 1176676, F(20000000000, 9083638321), F(22017, 10000)),
     (SIX_E, F(1, 10000000), 1492778, 11765221, F(1250000000, 567689187), F(22019, 10000)),
+    (SIX_G, F(1, 1000000), 134982, 1169602, F(160000000, 72592411), F(22040, 10000)),
+    (SIX_H, F(1, 10000000), 1348855, 11692182, F(625000000, 283521473), F(22044, 10000)),
 ]
+
+# The 3371046 stalks: six fast stalks, and mob stalks with 36 slightly different rates. The rates are in
+# units of 1/10**16, and each pair is a rate and the number of mob stalks with this rate.
+SIX_I = [F(n, 10**16) for n in (
+    4000000000000000, 1000005313105756, 882359101431008,
+    643047740516712, 613817870457700, 584591160373244,
+)]
+MOBS_I = [(F(n, 10**16), number) for n, number in (
+    (399999928, 12602), (399996376, 150247), (399995828, 121982), (399995808, 18408),
+    (399995104, 9191), (399991684, 32), (399991660, 28), (399990168, 122834),
+    (399989576, 126200), (399989504, 161609), (399987516, 123727), (399986292, 39402),
+    (399985468, 134134), (399985312, 2023), (399985056, 158871), (399982348, 116205),
+    (399980904, 291069), (399980028, 95985), (399979556, 99208), (399979368, 58),
+    (399977076, 51237), (399975632, 38), (399971544, 49), (399970288, 435575),
+    (399970252, 58955), (399969872, 313071), (399969588, 62572), (399966652, 45032),
+    (399960344, 242), (399954836, 58), (399954016, 53394), (399953784, 351946),
+    (399951396, 99691), (399945456, 85935), (399945268, 29079), (399941288, 351),
+)]
+# Fast stalks, mob stalks, day on which height 2 is reached, 2 / (sum of the rates), and a lower bound on
+# this ratio.
+MANY_RATES = (SIX_I, MOBS_I, 29233899, F(1250000000000000, 567009700533167), F(22045, 10000))
 
 SHIFT = F(1, 10**14)
 
@@ -113,29 +140,39 @@ def schedule_height(fast, mob_rate, mobs):
     return max(gap * rate for gap, rate in zip(gaps, rates)), ages[0] == ages[1]
 
 
+def check_counterexample(fast, mob_groups, day, ratio, bound, shift):
+    """Run the three checks for one counterexample and return whether all of them pass.
+
+    mob_groups is a list of (rate, number of mob stalks with this rate), from the fastest to the slowest.
+    """
+    ok = True
+    print(f"{len(fast) + sum(number for _, number in mob_groups)} stalks", flush=True)
+
+    groups = [(rate, 1) for rate in fast] + mob_groups
+    total = sum(rate * number for rate, number in groups)
+    height, height_day, _ = reduce_max(groups, day, True)
+    passed = height == 2 and height_day == day and 2 / total == ratio and ratio > bound
+    ok = ok and passed
+    print(f"  {'PASS' if passed else 'FAIL'}  height {height} on day {height_day}; "
+          f"2 / ({total}) = {2 / total} = {float(2 / total):.6f}", flush=True)
+
+    shifted = [(rate + (shift if i else 0), 1) for i, rate in enumerate(fast)]
+    shifted += [(rate + shift / 10, number) for rate, number in mob_groups]
+    total = sum(rate * number for rate, number in shifted)
+    for cut_slowest in (True, False):
+        height, height_day, tied = reduce_max(shifted, day, cut_slowest)
+        passed = height_day == day and not tied and height / total > bound
+        ok = ok and passed
+        print(f"  {'PASS' if passed else 'FAIL'}  rates increased slightly, "
+              f"{'slowest' if cut_slowest else 'fastest'} first: no ties before day {height_day}, "
+              f"ratio {float(height / total):.6f}", flush=True)
+    return ok
+
+
 def main():
     ok = True
     for fast, mob_rate, mobs, day, ratio, bound in COUNTEREXAMPLES:
-        print(f"{len(fast) + mobs} stalks")
-
-        groups = [(rate, 1) for rate in fast] + [(mob_rate, mobs)]
-        total = sum(rate * number for rate, number in groups)
-        height, height_day, _ = reduce_max(groups, day, True)
-        passed = height == 2 and height_day == day and 2 / total == ratio and ratio > bound
-        ok = ok and passed
-        print(f"  {'PASS' if passed else 'FAIL'}  height {height} on day {height_day}; "
-              f"2 / ({total}) = {2 / total} = {float(2 / total):.6f}")
-
-        shifted = [(rate + (SHIFT if i else 0), 1) for i, rate in enumerate(fast)]
-        shifted.append((mob_rate + SHIFT / 10, mobs))
-        total = sum(rate * number for rate, number in shifted)
-        for cut_slowest in (True, False):
-            height, height_day, tied = reduce_max(shifted, day, cut_slowest)
-            passed = height_day == day and not tied and height / total > bound
-            ok = ok and passed
-            print(f"  {'PASS' if passed else 'FAIL'}  rates increased slightly, "
-                  f"{'slowest' if cut_slowest else 'fastest'} first: no ties before day {height_day}, "
-                  f"ratio {float(height / total):.6f}")
+        ok = check_counterexample(fast, [(mob_rate, mobs)], day, ratio, bound, SHIFT) and ok
     fast, mob_rate, mobs, day = APPROXIMATION
     print(f"{len(fast) + mobs} stalks (approximation ratio)")
     height, height_day, _ = reduce_max([(rate, 1) for rate in fast] + [(mob_rate, mobs)], day, True)
@@ -153,7 +190,9 @@ def main():
     height, repeats = schedule_height(fast, mob_rate, mobs)
     passed = height == 1 and repeats
     ok = ok and passed
-    print(f"  {'PASS' if passed else 'FAIL'}  the schedule in README.md: height {height}")
+    print(f"  {'PASS' if passed else 'FAIL'}  the schedule in README.md: height {height}", flush=True)
+    fast, mob_groups, day, ratio, bound = MANY_RATES
+    ok = check_counterexample(fast, mob_groups, day, ratio, bound, SHIFT / 10) and ok
     print("RESULT  " + ("every check passed" if ok else "some check failed"))
     return 0 if ok else 1
 
